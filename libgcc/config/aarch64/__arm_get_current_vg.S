@@ -31,18 +31,29 @@
    - Returns the value of the current VG in x0 if this value exists, and
      returns zero otherwise.  */
 
-HIDDEN (__aarch64_cpu_features)
+#if __APPLE__
+HIDDEN (ASMNAME (__aarch64_have_sme))
+#else
+HIDDEN (ASMNAME (__aarch64_cpu_features))
+#endif
 
-variant_pcs (__arm_get_current_vg)
+variant_pcs (ASMNAME (__arm_get_current_vg))
 
-ENTRY (__arm_get_current_vg)
+ENTRY (ASMNAME (__arm_get_current_vg))
+#if __APPLE__
+	/* There is no SVE.  Check if SME is available.  */
+	adrp	x16, PAGE_BASE (ASMNAME (__aarch64_have_sme))
+	ldrb	w16, [x16, PAGE_OFFSET (ASMNAME (__aarch64_have_sme))]
+	cbz	w16, L(end_zero)
+#else
 	/* Check if SVE is available.  */
-	adrp	x16, __aarch64_cpu_features
-	ldr	x16, [x16, :lo12:__aarch64_cpu_features]
+	adrp	x16, PAGE_BASE (ASMNAME (__aarch64_cpu_features))
+	ldr	x16, [x16, PAGE_OFFSET (ASMNAME (__aarch64_cpu_features))]
 	tbnz	x16, #30, L(end_cntd)
 
 	/* Check if SME is available.  */
 	tbz	x16, #42, L(end_zero)
+#endif
 
 	/* Check if we're in streaming mode  */
 	.inst	0xd53b4250  /* mrs	x16, svcr  */
@@ -53,4 +64,4 @@ L(end_cntd):
 L(end_zero):
 	mov	x0, 0
 	ret
-END (__arm_get_current_vg)
+END (ASMNAME (__arm_get_current_vg))
