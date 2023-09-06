@@ -49,6 +49,21 @@ sme_accessible (void)
   unsigned long hwcap2 = __getauxval (AT_HWCAP2);
   return (hwcap2 & HWCAP2_SME) != 0;
 }
+#elif __APPLE__
+/* SME access detection on Darwin.  */
+# include <sys/sysctl.h>
+# define HAVE_SME_CONST
+# define HAVE_SME_VALUE 0
+# define HAVE_SME_CTOR sme_accessible ()
+
+static _Bool
+sme_accessible (void)
+{
+  int value = 0;
+  size_t len = sizeof (value);
+  return (sysctlbyname ("hw.optional.arm.FEAT_SME", &value, &len, 0, 0) == 0
+	  && value != 0);
+}
 #elif __LIBC___AARCH64_SME_ACCESSIBLE
 /* Alternative SME access detection.  */
 # define HAVE_SME_CONST
@@ -66,8 +81,12 @@ HAVE_SME_CONST _Bool __aarch64_have_sme
 
 #ifdef HAVE_SME_CTOR
 /* Use a higher priority to ensure it runs before user constructors
-   with priority 100. */
+   with priority 100.  Darwin does not support constructor priorities.  */
+#if __APPLE__
+static void __attribute__((constructor))
+#else
 static void __attribute__((constructor (90)))
+#endif
 init_have_sme (void)
 {
   __aarch64_have_sme = HAVE_SME_CTOR;
