@@ -446,7 +446,8 @@ typedef struct {
      architectures, but only on i386 is extra alignment needed for
      __float128.  When using the 32-bit Microsoft runtime, the
      alignment should be 8, to keep binary compatibility.  */
-#if defined(__i386__) && !defined(__MINGW32__)
+#if (defined (__i386__) && !defined(__MINGW32__)) || \
+    (defined (__APPLE__) && defined (__aarch64__))
   __float128 __max_align_f128 __attribute__((__aligned__(__alignof(__float128))));
 #endif
 } max_align_t;
