@@ -67,11 +67,16 @@ main ()
 // forwarding call to the unified body, which the dump distinguishes by its
 // extra in-charge parameter.  No assembly, so no object format and no call
 // mnemonic is involved.
-// { dg-final { scan-tree-dump-times {void B<int>::B \(struct B \* const this, int x\)\s+\{\s+B<int>::B \(this, 1, 0B, x\);\s+\}} 1 "gimple" } }
-// { dg-final { scan-tree-dump-times {void B<int>::B \(struct B \* const this, const void \* \* __vtt_parm, int x\)\s+\{\s+B<int>::B \(this, 0, __vtt_parm, x\);\s+\}} 1 "gimple" } }
+// { dg-final { scan-tree-dump-times {void B<int>::B \(struct B \* const this, int x\)\s+\{\s+B<int>::B \(this, 1, 0B, x\);\s+\}} 1 "gimple" { target { ! aarch64*-*-darwin* } } } }
+// { dg-final { scan-tree-dump-times {void B<int>::B \(struct B \* const this, const void \* \* __vtt_parm, int x\)\s+\{\s+B<int>::B \(this, 0, __vtt_parm, x\);\s+\}} 1 "gimple" { target { ! aarch64*-*-darwin* } } } }
 // ... and the same for the destructor, whose clones are a separate population.
-// { dg-final { scan-tree-dump-times {void B<int>::~B \(struct B \* const this\)\s+\{\s+B<int>::~B \(this, 2, 0B\);\s+\}} 1 "gimple" } }
-// { dg-final { scan-tree-dump-times {void B<int>::~B \(struct B \* const this, const void \* \* __vtt_parm\)\s+\{\s+B<int>::~B \(this, 0, __vtt_parm\);\s+\}} 1 "gimple" } }
+// { dg-final { scan-tree-dump-times {void B<int>::~B \(struct B \* const this\)\s+\{\s+B<int>::~B \(this, 2, 0B\);\s+\}} 1 "gimple" { target { ! aarch64*-*-darwin* } } } }
+// { dg-final { scan-tree-dump-times {void B<int>::~B \(struct B \* const this, const void \* \* __vtt_parm\)\s+\{\s+B<int>::~B \(this, 0, __vtt_parm\);\s+\}} 1 "gimple" { target { ! aarch64*-*-darwin* } } } }
+// Where cdtors return this (darwinpcs D.16), each clone returns the result.
+// { dg-final { scan-tree-dump-times {struct B \* B<int>::B \(struct B \* const this, int x\)\s+\{\s+struct B \* D\.\d+;\s+D\.\d+ = B<int>::B \(this, 1, 0B, x\);\s+return D\.\d+;\s+\}} 1 "gimple" { target aarch64*-*-darwin* } } }
+// { dg-final { scan-tree-dump-times {struct B \* B<int>::B \(struct B \* const this, const void \* \* __vtt_parm, int x\)\s+\{\s+struct B \* D\.\d+;\s+D\.\d+ = B<int>::B \(this, 0, __vtt_parm, x\);\s+return D\.\d+;\s+\}} 1 "gimple" { target aarch64*-*-darwin* } } }
+// { dg-final { scan-tree-dump-times {void \* B<int>::~B \(struct B \* const this\)\s+\{\s+void \* D\.\d+;\s+D\.\d+ = B<int>::~B \(this, 2, 0B\);\s+return D\.\d+;\s+\}} 1 "gimple" { target aarch64*-*-darwin* } } }
+// { dg-final { scan-tree-dump-times {void \* B<int>::~B \(struct B \* const this, const void \* \* __vtt_parm\)\s+\{\s+void \* D\.\d+;\s+D\.\d+ = B<int>::~B \(this, 0, __vtt_parm\);\s+return D\.\d+;\s+\}} 1 "gimple" { target aarch64*-*-darwin* } } }
 
 // And over the whole program rather than one TU: no unified body survives the
 // link as a global definition.  nm's letter case is what carries that, so it is

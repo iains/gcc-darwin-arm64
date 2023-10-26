@@ -20,4 +20,7 @@ main ()
 
 // { dg-final { scan-assembler-not "C4E" { target { ! comdat_group } } } }
 // { dg-final { scan-assembler-not "D4E" { target { ! comdat_group } } } }
-// { dg-final { scan-symbol {C1EO} } }
+// On aarch64 Darwin, where cdtors return this (darwinpcs D.16), the inliner
+// takes the clones wholesale even when the body makes an opaque call, so these
+// rows do not apply there.
+// { dg-final { scan-symbol {C1EO} { target { ! aarch64*-*-darwin* } } } }

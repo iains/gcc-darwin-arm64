@@ -40,7 +40,10 @@ main ()
 // it refers to the one the emitter publishes.  The reference is what keeps the
 // test honest: if the forced path ever stopped thunking, this row would fail
 // rather than the test passing without exercising anything.
-// { dg-final { scan-assembler "_ZN1BIiEC4Ei" { target { ! comdat_group } } } }
+// On aarch64 Darwin, where cdtors return this (darwinpcs D.16), the inliner
+// takes the clones wholesale even when the body makes an opaque call, so these
+// rows do not apply there.
+// { dg-final { scan-assembler "_ZN1BIiEC4Ei" { target { ! { comdat_group || aarch64*-*-darwin* } } } } }
 
 // The designated emitter must publish the unified body, since the thunks in
 // every other TU branch to it.

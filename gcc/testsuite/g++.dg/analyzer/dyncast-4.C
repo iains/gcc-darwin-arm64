@@ -81,3 +81,8 @@ void test_virtual_src_dst_off_the_path () {
   S *s = (S *) (NotC *) &obj;
   __analyzer_eval (dynamic_cast<C *> (s) != NULL); /* { dg-warning "TRUE" } */
 }
+
+// On aarch64 Darwin the deleting destructor returns this (darwinpcs D.16, as
+// GCC does for ARM EABI), which -Wanalyzer-use-after-free reports as a return
+// of a deleted pointer (PR127569).
+// { dg-excess-errors "return of deleted pointer from D0" { target aarch64*-*-darwin* } }
