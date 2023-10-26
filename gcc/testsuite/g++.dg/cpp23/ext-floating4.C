@@ -4,6 +4,7 @@
 // float, double and long double are assumed to be IEEE 754 single, double
 // and quad.
 // { dg-do compile { target { c++23 && { aarch64*-*-* powerpc64le*-*-linux* riscv*-*-* s390*-*-* sparc*-*-linux* } } } }
+// { dg-skip-if "long double is double on aarch64 Darwin" { aarch64*-*-darwin* } }
 // { dg-options "" }
 // { dg-additional-options "-mlong-double-128" { target s390*-*-* sparc*-*-linux* } }
 // { dg-additional-options "-mvsx -mfloat128 -mlong-double-128 -mabi=ieeelongdouble -Wno-psabi" { target powerpc64le*-*-linux* } }
