@@ -47,6 +47,11 @@ void check_cookie (int i)
   // Compute the cookie location manually.
 #ifdef __ARM_EABI__
   x = 8;
+#elif defined (__aarch64__) && defined (__APPLE__)
+  // darwinpcs D.17a: two size_t words, the element size then the count.
+  x = __alignof__ (T);
+  if (x < 2 * sizeof (size_t))
+    x = 2 * sizeof (size_t);
 #else
   x = __alignof__ (T);
   if (x < sizeof (size_t))
@@ -60,7 +65,7 @@ void check_cookie (int i)
   if (*sp != 11)
     exit (i);
 
-#ifdef __ARM_EABI__
+#if defined (__ARM_EABI__) || (defined (__aarch64__) && defined (__APPLE__))
   sp = ((size_t *) a) - 2;
   if (*sp != sizeof (T))
     exit (i);
@@ -77,6 +82,11 @@ void check_placement_cookie (int i)
   // Compute the cookie location manually.
 #ifdef __ARM_EABI__
   x = 8;
+#elif defined (__aarch64__) && defined (__APPLE__)
+  // darwinpcs D.17a: two size_t words, the element size then the count.
+  x = __alignof__ (T);
+  if (x < 2 * sizeof (size_t))
+    x = 2 * sizeof (size_t);
 #else
   x = __alignof__ (T);
   if (x < sizeof (size_t))
@@ -90,7 +100,7 @@ void check_placement_cookie (int i)
   if (*sp != 11)
     exit (i);
 
-#ifdef __ARM_EABI__
+#if defined (__ARM_EABI__) || (defined (__aarch64__) && defined (__APPLE__))
   sp = ((size_t *) a) - 2;
   if (*sp != sizeof (T))
     exit (i);

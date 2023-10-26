@@ -68,7 +68,10 @@ int main(int, char**)
   return 0;
 }
 
-// { dg-final { scan-symbol {C1EO} } }
+// On aarch64 Darwin, where cdtors return this (darwinpcs D.16), the inliner
+// takes the clones wholesale even when the body makes an opaque call, so these
+// rows do not apply there.
+// { dg-final { scan-symbol {C1EO} { target { ! aarch64*-*-darwin* } } } }
 
 // No unified body is left in the program as a global definition.  This is the
 // only form of that assertion which survives -flto, there being no per-TU

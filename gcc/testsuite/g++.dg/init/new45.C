@@ -27,6 +27,10 @@ enum { N = 123 };
 // On ARM EABI the cookie is always 8 bytes as per Section 3.2.2 of
 // http://infocenter.arm.com/help/topic/com.arm.doc.ihi0041d/IHI0041D_cppabi.pdf
 static const size_t cookie_size = 8;
+#elif defined (__aarch64__) && defined (__APPLE__)
+// darwinpcs D.17a: the cookie is two size_t words (UDClass is not
+// over-aligned).
+static const size_t cookie_size = 2 * sizeof (size_t);
 #else
 // On all other targets, the cookie size is the size of size_t
 // GCC, and ideally the C++ standard, should provide an API to
