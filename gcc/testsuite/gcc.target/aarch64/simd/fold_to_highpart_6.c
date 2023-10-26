@@ -1,7 +1,8 @@
 /* { dg-do compile } */
 /* { dg-require-effective-target aarch64_little_endian } */
 /* { dg-options "-O2 -march=armv8-a+sve" } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include <arm_neon_sve_bridge.h>
 
@@ -13,8 +14,10 @@ int8x16_t z;
 
 /*
 ** test_addressable:
-**	adrp	x([0-9]+), \.LANCHOR0\+8
-**	ldr	d([0-9]+), \[x\1, #?:lo12:\.LANCHOR0\+8\]
+*E	adrp	x([0-9]+), \.LANCHOR0\+8
+*E	ldr	d([0-9]+), \[x\1, #?:lo12:\.LANCHOR0\+8\]
+*M	adrp	x([0-9]+), _z@PAGE\+8
+*M	ldr	d([0-9]+), \[x\1, #_z@PAGEOFF\+8\]
 **	sxtl	v0\.8h, v\2\.8b
 **	ret
 */
