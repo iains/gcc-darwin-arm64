@@ -29,8 +29,11 @@ f2 (double *x, long s, int n)
     x[i * s] = 100.0;
 }
 
-/* { dg-final { scan-assembler-times {\tldr\tw[0-9]+, \[x[0-9]+, #:lo12:[^\]]+\]} 1 } } */
-/* { dg-final { scan-assembler-times {\tstr\tw[0-9]+, \[x[0-9]+, #:lo12:[^\]]+\]} 1 } } */
-/* { dg-final { scan-assembler-not {\tadd\tx[0-9]+, x[0-9]+, :lo12:} } } */
+/* { dg-final { scan-assembler-times {\tldr\tw[0-9]+, \[x[0-9]+, #:lo12:[^\]]+\]} 1 { target { ! *-*-darwin* } } } } */
+/* { dg-final { scan-assembler-times {\tstr\tw[0-9]+, \[x[0-9]+, #:lo12:[^\]]+\]} 1 { target { ! *-*-darwin* } } } } */
+/* { dg-final { scan-assembler-not {\tadd\tx[0-9]+, x[0-9]+, :lo12:} { target { ! *-*-darwin* } } } } */
+/* { dg-final { scan-assembler-times {\tldr\tw[0-9]+, \[x[0-9]+, #[^\]]+@PAGEOFF\]} 1 { target *-*-darwin* } } } */
+/* { dg-final { scan-assembler-times {\tstr\tw[0-9]+, \[x[0-9]+, #[^\]]+@PAGEOFF\]} 1 { target *-*-darwin* } } } */
+/* { dg-final { scan-assembler-not {\tadd\tx[0-9]+, x[0-9]+, [^\n]*@PAGEOFF} { target *-*-darwin* } } } */
 /* { dg-final { scan-assembler {\tstr\tx[0-9]+, \[x[0-9]+\]} } } */
 /* { dg-final { scan-assembler-not {\tfmov\td[0-9]+, x[0-9]+} } } */

@@ -1,5 +1,6 @@
 /* { dg-do compile } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include "arm_neon_test.h"
 
@@ -216,8 +217,10 @@ test_fold_highpart_vmull_p64 (poly64x2_t a, poly64x2_t b)
 
 /*
 ** test_fold_highpart_vmull_p64_const_lhs:
-** adrp	x0, \.LC0
-** ldr	q([0-9]+), \[x0, #:lo12:\.LC0\]
+*E adrp	x0, \.LC0
+*M adrp	x0, \.LC0@PAGE
+*E ldr	q([0-9]+), \[x0, #:lo12:\.LC0\]
+*M ldr	q([0-9]+), \[x0, #\.LC0@PAGEOFF\]
 ** pmull2	v([0-9]+)\.1q, (v0\.2d, v\1\.2d|v\1\.2d, v0\.2d)
 ** fmov	x0, d\1
 ** fmov	x1, v\1\.d\[1\]
@@ -232,8 +235,10 @@ test_fold_highpart_vmull_p64_const_lhs (poly64x2_t b)
 
 /*
 ** test_fold_highpart_vmull_p64_const_rhs:
-** adrp	x0, \.LC0
-** ldr	q([0-9]+), \[x0, #:lo12:\.LC0\]
+*E adrp	x0, \.LC0
+*M adrp	x0, \.LC0@PAGE
+*E ldr	q([0-9]+), \[x0, #:lo12:\.LC0\]
+*M ldr	q([0-9]+), \[x0, #\.LC0@PAGEOFF\]
 ** pmull2	v([0-9]+)\.1q, (v0\.2d, v\1\.2d|v\1\.2d, v0\.2d)
 ** fmov	x0, d\1
 ** fmov	x1, v\1\.d\[1\]
