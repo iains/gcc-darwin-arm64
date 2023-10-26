@@ -1,6 +1,12 @@
 /* { dg-do compile { target bitint } } */
 /* { dg-additional-options "-std=c23 -O -fno-stack-clash-protection -g" } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
+
+/* A _BitInt wider than 64 bits uses a 16-byte two-GPR container, which
+   AAPCS64's C.8 rule rounds up to an even register.  darwinpcs D.4 drops that
+   pairing requirement, so the pair starts one register lower; hence the *M
+   bodies.  */
 
 #define CHECK_ARG(N)				\
 void f##N(_BitInt(N) *ptr, _BitInt(N) y)	\
@@ -67,23 +73,28 @@ CHECK_ARG(64)
 CHECK_ARG(65)
 /*
 ** f65:
-**	sbfx	(x[0-9]+), x3, 0, 1
-**	stp	x2, \1, \[x0\]
+*E	sbfx	(x[0-9]+), x3, 0, 1
+*E	stp	x2, \1, \[x0\]
+*M	sbfx	(x[0-9]+), x2, 0, 1
+*M	stp	x1, \1, \[x0\]
 **	ret
 */
 
 CHECK_ARG(127)
 /*
 ** f127:
-**	sbfx	(x[0-9]+), x3, 0, 63
-**	stp	x2, \1, \[x0\]
+*E	sbfx	(x[0-9]+), x3, 0, 63
+*E	stp	x2, \1, \[x0\]
+*M	sbfx	(x[0-9]+), x2, 0, 63
+*M	stp	x1, \1, \[x0\]
 **	ret
 */
 
 CHECK_ARG(128)
 /*
 ** f128:
-**	stp	x2, x3, \[x0\]
+*E	stp	x2, x3, \[x0\]
+*M	stp	x1, x2, \[x0\]
 **	ret
 */
 
