@@ -847,18 +847,19 @@ copy_to_suggested_reg (rtx x, rtx target, machine_mode mode)
    of FNDECL, else it is for promoting args.  */
 
 machine_mode
-promote_function_mode (const_tree type, machine_mode mode, int *punsignedp,
-		       const_tree funtype, int for_return)
+promote_function_mode (cumulative_args_t args_so_far,
+		       const function_arg_info &arg, const_tree funtype,
+		       int *punsignedp, int for_return)
 {
-  /* There are no cumulative args here.  */
-  cumulative_args_t ca = pack_cumulative_args (NULL);
-  function_arg_info arg (const_cast<tree> (type), mode, /*named=*/true);
+  const_tree type = arg.type;
+  machine_mode mode = arg.mode;
 
   /* Called without a type node for a libcall.  */
   if (type == NULL_TREE)
     {
       if (INTEGRAL_MODE_P (mode))
-	return targetm.calls.promote_function_mode (ca, arg, punsignedp, funtype,
+	return targetm.calls.promote_function_mode (args_so_far, arg,
+						    punsignedp, funtype,
 						    for_return);
       else
 	return mode;
@@ -882,13 +883,26 @@ promote_function_mode (const_tree type, machine_mode mode, int *punsignedp,
     case INTEGER_TYPE:   case ENUMERAL_TYPE:   case BOOLEAN_TYPE:
     case REAL_TYPE:      case OFFSET_TYPE:     case FIXED_POINT_TYPE:
     case POINTER_TYPE:   case REFERENCE_TYPE:  case BITINT_TYPE:
-      return targetm.calls.promote_function_mode (ca, arg, punsignedp, funtype,
-						  for_return);
+      return targetm.calls.promote_function_mode (args_so_far, arg, punsignedp,
+						  funtype, for_return);
 
     default:
       return mode;
     }
 }
+
+/* As above, for a value of TYPE and MODE, where there are no cumulative
+   args.  */
+
+machine_mode
+promote_function_mode (const_tree type, machine_mode mode, int *punsignedp,
+		       const_tree funtype, int for_return)
+{
+  function_arg_info arg (const_cast<tree> (type), mode, /*named=*/true);
+  return promote_function_mode (pack_cumulative_args (NULL), arg, funtype,
+				punsignedp, for_return);
+}
+
 /* Return the mode to use to store a scalar of TYPE and MODE.
    PUNSIGNEDP points to the signedness of the type and may be adjusted
    to show what signedness to use on extension operations.  */

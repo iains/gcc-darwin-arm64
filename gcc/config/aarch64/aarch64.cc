@@ -8154,7 +8154,13 @@ aarch64_function_arg_alignment (machine_mode mode, const_tree type,
   if (aarch64_darwin_small_vector_p (type))
     return 32;  /* darwinpcs D.11.  */
 
-  gcc_assert (TYPE_MODE (type) == mode);
+  /* On Darwin the argument may already have been promoted
+     (see aarch64_darwin_promote_function_mode).  */
+  int unsignedp = TYPE_UNSIGNED (type);
+  gcc_assert (TYPE_MODE (type) == mode
+	      || (TARGET_MACHO
+		  && (promote_mode (type, TYPE_MODE (type), &unsignedp)
+		      == mode)));
 
   if (!AGGREGATE_TYPE_P (type))
     {
@@ -36094,6 +36100,44 @@ aarch64_check_target_clone_version (string_slice str, location_t *loc)
     }
   gcc_unreachable ();
 }
+
+#if TARGET_MACHO
+/* Implement TARGET_PROMOTE_FUNCTION_MODE for darwinpcs.  */
+
+static machine_mode
+aarch64_darwin_promote_function_mode (cumulative_args_t ca,
+				      const function_arg_info &arg,
+				      int *punsignedp,
+				      const_tree funtype ATTRIBUTE_UNUSED,
+				      int for_return)
+{
+  /* __mfp8 follows AAPCS64 (see darwinpcs.markdown PART 3): although it is an
+     integer type in QImode, it is passed and returned in a SIMD register and
+     is not promoted.  The exemption does not apply when FOR_RETURN == 2, which
+     asks for the mode the value is held in: that must be the mode promote_mode
+     gives (see TARGET_PROMOTE_FUNCTION_MODE), and PROMOTE_MODE does not look
+     at the type.  */
+  if (arg.type && for_return != 2
+      && TYPE_MAIN_VARIANT (arg.type) == aarch64_mfp8_type_node)
+    return arg.mode;
+
+  machine_mode new_mode = promote_mode (arg.type, arg.mode, punsignedp);
+
+  /* darwinpcs D.3.  A named integer argument that is passed on the stack keeps
+     its own mode.  Without the cumulative args, assume a register.  */
+  CUMULATIVE_ARGS *pcum = get_cumulative_args (ca);
+  if (pcum && !for_return && new_mode != arg.mode && arg.named
+      && GET_MODE_CLASS (new_mode) == MODE_INT
+      && known_le (GET_MODE_SIZE (new_mode), 4))
+    {
+      /* Make sure that changes in assumption do not get missed.  */
+      gcc_checking_assert (new_mode == SImode && !pcum->aapcs_arg_processed);
+      if (pcum->aapcs_ncrn >= num_pcs_arg_regs (pcum->pcs_variant))
+	return arg.mode;
+    }
+  return new_mode;
+}
+#endif
 
 /* Target-specific selftests.  */
 
