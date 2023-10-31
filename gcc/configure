@@ -26328,6 +26328,9 @@ else
    case "$target:$as_flavor" in
   *-*-darwin*:*)
                         case "$target" in
+      aarch64*-*-*)
+	gcc_cv_as_flags="-arch arm64"
+	;;
       i?86-*-*)
 	gcc_cv_as_flags="-arch i386"
 	;;
