@@ -65,7 +65,8 @@ static const struct default_options aarch_option_optimization_table[] =
     { OPT_LEVELS_ALL, OPT_funwind_tables, NULL, 1},
 #endif
     { OPT_LEVELS_ALL, OPT__param_stack_clash_protection_guard_size_, NULL,
-      DEFAULT_STK_CLASH_GUARD_SIZE == 0 ? 16 : DEFAULT_STK_CLASH_GUARD_SIZE },
+      DEFAULT_STK_CLASH_GUARD_SIZE != 0 ? DEFAULT_STK_CLASH_GUARD_SIZE
+					: (TARGET_MACHO ? 12 : 16) },
 
     { OPT_LEVELS_NONE, 0, NULL, 0 }
   };
