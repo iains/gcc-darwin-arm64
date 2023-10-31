@@ -660,9 +660,33 @@ aarch64_mangle_builtin_vector_type (const_tree type)
   return NULL;
 }
 
+/* Return the mangled name for Advanced SIMD vector type INFO.  */
+static tree
+aarch64_simd_mangled_name (const aarch64_simd_type_info &info)
+{
+  /* darwinpcs D.18a.  INFO.name is "__<Element>x<lanes>_t".  */
+  if (TARGET_MACHO && info.q != qualifier_modal_float)
+    {
+      const char *elt = info.name + 2;
+      int len = strchr (elt, 'x') - elt;
+      int bits = GET_MODE_BITSIZE (info.mode).to_constant ();
+      char name[32], mangled[40];
+      snprintf (name, sizeof (name), "__simd%d_%c%.*s_t", bits,
+		TOLOWER (elt[0]), len - 1, elt + 1);
+      snprintf (mangled, sizeof (mangled), "%d%s", (int) strlen (name), name);
+      return get_identifier (mangled);
+    }
+  return get_identifier (info.mangle);
+}
+
 const char *
 aarch64_general_mangle_builtin_type (const_tree type)
 {
+  /* darwinpcs D.18b.  */
+  if (TARGET_MACHO
+      && TYPE_MAIN_VARIANT (type) == aarch64_simd_types_trees[Poly64_t].itype)
+    return "y";
+
   /* Walk through all the AArch64 builtins types tables to filter out the
      incoming type.  */
   return aarch64_mangle_builtin_vector_type (type);
@@ -845,7 +869,7 @@ aarch64_init_simd_builtin_types (void)
 	  type = build_distinct_type_copy (type);
 	  SET_TYPE_STRUCTURAL_EQUALITY (type);
 
-	  tree mangled_name = get_identifier (aarch64_simd_types[i].mangle);
+	  tree mangled_name = aarch64_simd_mangled_name (aarch64_simd_types[i]);
 	  tree value = tree_cons (NULL_TREE, mangled_name, NULL_TREE);
 	  TYPE_ATTRIBUTES (type)
 	    = tree_cons (get_identifier ("Advanced SIMD type"), value,
