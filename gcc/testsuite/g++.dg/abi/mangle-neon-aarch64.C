@@ -35,36 +35,75 @@ void f18 (float64x2_t a) {}
 void f19 (poly8x16_t a) {}
 void f20 (poly16x8_t a) {}
 void f21 (float64x1_t a) {}
+void f24 (poly64x1_t a) {}
+void f25 (poly64x2_t a) {}
+void f26 (poly64_t a) {}
 
 void g1 (int8x16_t, int8x16_t) {}
 
 
-// { dg-final { scan-assembler "_Z2f010__Int8x8_t:" } }
-// { dg-final { scan-assembler "_Z2f111__Int16x4_t:" } }
-// { dg-final { scan-assembler "_Z2f211__Int32x2_t:" } }
-// { dg-final { scan-assembler "_Z3f2211__Int64x1_t:" } }
-// { dg-final { scan-assembler "_Z2f311__Uint8x8_t:" } }
-// { dg-final { scan-assembler "_Z2f412__Uint16x4_t:" } }
-// { dg-final { scan-assembler "_Z2f512__Uint32x2_t:" } }
-// { dg-final { scan-assembler "_Z3f2312__Uint64x1_t:" } }
-// { dg-final { scan-assembler "_Z3f6113__Float16x4_t:" } }
-// { dg-final { scan-assembler "_Z3f6214__Bfloat16x4_t:" } }
-// { dg-final { scan-assembler "_Z2f613__Float32x2_t:" } }
-// { dg-final { scan-assembler "_Z2f711__Poly8x8_t:" } }
-// { dg-final { scan-assembler "_Z2f812__Poly16x4_t:" } }
-// { dg-final { scan-assembler "_Z2f911__Int8x16_t:" } }
-// { dg-final { scan-assembler "_Z3f1011__Int16x8_t:" } }
-// { dg-final { scan-assembler "_Z3f1111__Int32x4_t:" } }
-// { dg-final { scan-assembler "_Z3f1211__Int64x2_t:" } }
-// { dg-final { scan-assembler "_Z3f1312__Uint8x16_t:" } }
-// { dg-final { scan-assembler "_Z3f1412__Uint16x8_t:" } }
-// { dg-final { scan-assembler "_Z3f1512__Uint32x4_t:" } }
-// { dg-final { scan-assembler "_Z3f1612__Uint64x2_t:" } }
-// { dg-final { scan-assembler "_Z4f17113__Float16x8_t:" } }
-// { dg-final { scan-assembler "_Z4f17214__Bfloat16x8_t:" } }
-// { dg-final { scan-assembler "_Z3f1713__Float32x4_t:" } }
-// { dg-final { scan-assembler "_Z3f1813__Float64x2_t:" } }
-// { dg-final { scan-assembler "_Z3f1912__Poly8x16_t:" } }
-// { dg-final { scan-assembler "_Z3f2012__Poly16x8_t:" } }
-// { dg-final { scan-assembler "_Z3f2113__Float64x1_t:" } }
-// { dg-final { scan-assembler "_Z2g111__Int8x16_tS_:" } }
+// { dg-final { scan-assembler "_Z2f010__Int8x8_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z2f111__Int16x4_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z2f211__Int32x2_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f2211__Int64x1_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z2f311__Uint8x8_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z2f412__Uint16x4_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z2f512__Uint32x2_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f2312__Uint64x1_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f6113__Float16x4_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f6214__Bfloat16x4_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z2f613__Float32x2_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z2f711__Poly8x8_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z2f812__Poly16x4_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z2f911__Int8x16_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f1011__Int16x8_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f1111__Int32x4_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f1211__Int64x2_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f1312__Uint8x16_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f1412__Uint16x8_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f1512__Uint32x4_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f1612__Uint64x2_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z4f17113__Float16x8_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z4f17214__Bfloat16x8_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f1713__Float32x4_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f1813__Float64x2_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f1912__Poly8x16_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f2012__Poly16x8_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f2113__Float64x1_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f2412__Poly64x1_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z3f2512__Poly64x2_t:" { target { ! *-*-darwin* } } } }
+// { dg-final { scan-assembler "_Z2g111__Int8x16_tS_:" { target { ! *-*-darwin* } } } }
+
+// Darwin uses the names of the 32-bit Arm types (darwinpcs D.18a, D.18b).
+// { dg-final { scan-assembler "_Z2f015__simd64_int8_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z2f116__simd64_int16_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z2f216__simd64_int32_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f2216__simd64_int64_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z2f316__simd64_uint8_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z2f417__simd64_uint16_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z2f517__simd64_uint32_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f2317__simd64_uint64_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f6118__simd64_float16_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f6219__simd64_bfloat16_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z2f618__simd64_float32_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z2f716__simd64_poly8_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z2f817__simd64_poly16_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z2f916__simd128_int8_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f1017__simd128_int16_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f1117__simd128_int32_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f1217__simd128_int64_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f1317__simd128_uint8_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f1418__simd128_uint16_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f1518__simd128_uint32_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f1618__simd128_uint64_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z4f17119__simd128_float16_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z4f17220__simd128_bfloat16_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f1719__simd128_float32_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f1819__simd128_float64_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f1917__simd128_poly8_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f2018__simd128_poly16_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f2118__simd64_float64_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f2417__simd64_poly64_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f2518__simd128_poly64_t:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z3f26y:" { target *-*-darwin* } } }
+// { dg-final { scan-assembler "_Z2g116__simd128_int8_tS_:" { target *-*-darwin* } } }
