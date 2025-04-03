@@ -1,5 +1,14 @@
 /* { dg-options "-fdiagnostics-show-caret" } */
 
+/* Darwin enables -fallow-extra-keywords by default (a clang extension needed
+   to handle the SDK headers), which makes _Static_assert a keyword in C++ as
+   well as C.  The malformed _Static_assert below is then recovered through the
+   C++ static_assert path, which reports the unterminated message operand as a
+   C++26 user-generated message and emits two cascaded errors and a warning on
+   top of the diagnostic under test.  Switch the extension off here so that
+   the test exercises the path it was written for.  */
+/* { dg-additional-options "-fno-allow-extra-keywords" { target *-*-darwin* } } */
+
 /* Verify that the C/C++ frontends show the pertinent opening symbol when
    a closing symbol is missing.  */
 
