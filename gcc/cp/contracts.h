@@ -83,6 +83,10 @@ enum detection_mode : uint16_t {
 #define POSTCONDITION_P(NODE)          \
   (TREE_CODE (NODE) == POSTCONDITION_STMT)
 
+/* True if NODE is a postcondition return value placeholder.  */
+#define PARAM_USED_IN_POSTCONDITION_P(NODE) \
+  (TREE_CODE (NODE) == PARM_DECL) && DECL_LANG_FLAG_4 (NODE)
+
 /* The contract specifiers of a function are held in a TREE_VEC, each element
    of which is a PRECONDITION_STMT or a POSTCONDITION_STMT.  A function with
    no contracts has NULL_TREE rather than an empty vector.  */

@@ -3287,7 +3287,7 @@ private:
   void install_entity (tree decl, depset *);
   void tpl_parms (tree parms, unsigned &tpl_levels);
   void tpl_parms_fini (tree decl, unsigned tpl_levels);
-  void fn_parms_fini (tree) {}
+  void fn_parms_fini (tree);
   unsigned add_indirect_tpl_parms (tree);
 public:
   void add_indirects (tree);
@@ -6158,6 +6158,14 @@ trees_out::lang_decl_bools (tree t, bits_out& bits)
       WB (lang->u.fn.implicit_constexpr);
       WB (lang->u.fn.escalated_p);
       WB (lang->u.fn.xobj_func);
+      /* Keep the format unchanged for compilations that have no contracts.  */
+      if (flag_contracts)
+	{
+	  WB (lang->u.fn.contract_wrapper);
+	  /* contract_helper is a 2-bit enum, stream it a bit at a time.  */
+	  WB ((lang->u.fn.contract_helper >> 0) & 1);
+	  WB ((lang->u.fn.contract_helper >> 1) & 1);
+	}
       goto lds_min;
 
     case lds_decomp:  /* lang_decl_decomp.  */
@@ -6238,6 +6246,15 @@ trees_in::lang_decl_bools (tree t, bits_in& bits)
       RB (lang->u.fn.implicit_constexpr);
       RB (lang->u.fn.escalated_p);
       RB (lang->u.fn.xobj_func);
+      if (flag_contracts)
+	{
+	  RB (lang->u.fn.contract_wrapper);
+	  /* contract_helper is a 2-bit enum, streamed a bit at a time.  */
+	  unsigned ch;
+	  ch = bits.b () << 0;
+	  ch |= bits.b () << 1;
+	  lang->u.fn.contract_helper = (lang_contract_helper) ch;
+	}
       goto lds_min;
 
     case lds_decomp:  /* lang_decl_decomp.  */
@@ -10369,8 +10386,10 @@ trees_out::tree_node (tree t)
 
 	    case PARM_DECL:
 	      /* REQUIRES_EXPRs have a chain of uncontexted PARM_DECLS,
+		 postcondition placeholders are marked artificial,
 		 and an implicit this parm in an NSDMI has no context.  */
 	      gcc_checking_assert (CONSTRAINT_VAR_P (t)
+				   || DECL_ARTIFICIAL (t)
 				   || DECL_NAME (t) == this_identifier);
 	      break;
 
@@ -11366,18 +11385,27 @@ trees_out::fn_parms_init (tree fn)
 		   base_tag - ix, ix, parm, fn);
       tree_node_vals (parm);
     }
+}
 
-  if (!streaming_p ())
-    {
-      /* We must walk contract specifiers so the dependency graph is
-	 complete.  */
-      if (tree contracts = get_fn_contract_specifiers (fn))
-	for (tree contract : tree_vec_range (contracts))
-	  tree_node (contract);
-    }
+/* Stream the per-decl contract state of FN: the contract specifiers, and
+   references to the pre/post condition functions (so that importers need not
+   regenerate them).  */
 
-  /* Write a reference to contracts pre/post functions, if any, to avoid
-     regenerating them in importers.  */
+void
+trees_out::fn_parms_fini (tree fn)
+{
+  /* Contracts are held in side tables precisely so that declarations without
+     them pay nothing; keep that true of the stream as well.  */
+  if (!flag_contracts)
+    return;
+
+  tree contracts = get_fn_contract_specifiers (fn);
+  /* A deferred parse must never reach the stream.  DEFERRED_PARSE is
+     gcc_unreachable () in core_vals, so catch it here where the message is
+     about contracts rather than about tree streaming.  */
+  gcc_checking_assert (!contract_any_deferred_p (contracts));
+
+  tree_node (contracts);
   tree_node (DECL_PRE_FN (fn));
   tree_node (DECL_POST_FN (fn));
 }
@@ -11427,11 +11455,6 @@ trees_in::fn_parms_init (tree fn)
 	}
     }
 
-  /* Reload references to contract functions, if any.  */
-  tree pre_fn = tree_node ();
-  tree post_fn = tree_node ();
-  set_contract_functions (fn, pre_fn, post_fn);
-
   return base_tag;
 }
 
@@ -11474,6 +11497,29 @@ trees_in::fn_parms_fini (int tag, tree fn, tree existing, bool is_defn)
 	}
       tag--;
     }
+
+  if (!flag_contracts)
+    return;
+
+  /* Read the per-decl contract state written by trees_out::fn_parms_fini.
+     This must follow the loop above: it has just pointed the parm back refs
+     at EXISTING's parms, so any PARM_DECL referred to by a contract condition
+     resolves to the parm of the declaration we are merging into.  Where there
+     is no EXISTING, the refs still name FN's own parms.  Either way no
+     remapping of the conditions is needed.  */
+
+  tree contracts = tree_node ();
+  tree pre_fn = tree_node ();
+  tree post_fn = tree_node ();
+
+  /* Attach the declaration just read to FN.  Where there is no EXISTING, FN
+     is the result and this is all that is needed.  Where there is, the merge
+     onto EXISTING happens in is_matching_decl (), alongside the merging of
+     default arguments -- keeping all of the merge policy in one place.  */
+  if (contracts)
+    set_fn_contract_specifiers (fn, contracts);
+  if (pre_fn || post_fn)
+    set_contract_functions (fn, pre_fn, post_fn);
 }
 
 /* Encode into KEY the position of the local type (class or enum)
@@ -12935,6 +12981,68 @@ trees_in::is_matching_decl (tree existing, tree decl, bool is_typedef)
 		      "existing default declared here");
 	      return false;
 	    }
+	}
+
+      /* Check contract specifiers, which are held in a side table keyed on
+	 the decl rather than on the decl itself.  The conditions of D_INNER
+	 were streamed after fn_parms_fini () redirected the parm back refs,
+	 so they already name E_INNER's parms; no remapping is needed either
+	 to compare them or to adopt them.  */
+      if (flag_contracts)
+	{
+	  /* All decls with contracts that originate from a module are
+	     considered to be "first declarations".  This means that the only
+	     permitted case is that all such decls carry the same contracts.  */
+	  tree d_contracts = get_fn_contract_specifiers (d_inner);
+	  tree e_contracts = get_fn_contract_specifiers (e_inner);
+
+	  if ((d_contracts && !e_contracts) || (!d_contracts && e_contracts))
+	    error_at (DECL_SOURCE_LOCATION (e_inner),
+		      "first declarations %qD and %qD have differing contracts",
+		       d_inner, e_inner);
+	  else if (d_contracts)
+	    {
+	      /* The rules here are simplified from within-TU cases.  */
+	      int d_len = TREE_VEC_LENGTH (d_contracts);
+	      int e_len = TREE_VEC_LENGTH (e_contracts);
+	      /* The counts must match.  */
+	      bool mismatched = (d_len != e_len);
+	      /* Compare each contract in turn.  */
+	      for (int ix = 0; ix < MIN (d_len, e_len); ix++)
+		{
+		  if (mismatched)
+		    break;
+		  tree d_contract = TREE_VEC_ELT (d_contracts, ix);
+		  tree e_contract = TREE_VEC_ELT (e_contracts, ix);
+
+		  /* If either contract is ill-formed - we're mismatched.  */
+		  mismatched = mismatched
+		    || CONTRACT_CONDITION (d_contract) == error_mark_node
+		    || CONTRACT_CONDITION (e_contract) == error_mark_node;
+
+		  tree t1 = cp_fully_fold_init (CONTRACT_CONDITION (d_contract));
+		  tree t2 = cp_fully_fold_init (CONTRACT_CONDITION (e_contract));
+		  bool saved_comparing_contracts = comparing_contracts;
+		  comparing_contracts = true;
+		  bool matching_p = cp_tree_equal (t1, t2);
+		  comparing_contracts = saved_comparing_contracts;
+		  mismatched = mismatched || !matching_p;
+		}
+
+	      if (mismatched)
+		error_at (DECL_SOURCE_LOCATION (e_inner),
+			  "first declarations %qD and %qD have mismatched"
+			  " contracts", d_inner, e_inner);
+	    }
+
+	  /* Adopt the pre/post condition functions, so that the importer does
+	     not regenerate them.  */
+	  if (tree pre_fn = DECL_PRE_FN (d_inner))
+	    if (!DECL_PRE_FN (e_inner))
+	      set_contract_functions (e_inner, pre_fn, NULL_TREE);
+	  if (tree post_fn = DECL_POST_FN (d_inner))
+	    if (!DECL_POST_FN (e_inner))
+	      set_contract_functions (e_inner, NULL_TREE, post_fn);
 	}
     }
 
