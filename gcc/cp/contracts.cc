@@ -558,19 +558,10 @@ constify_contract_access (tree decl)
 /* Indicate that PARM_DECL DECL is ODR used in a postcondition.  */
 
 static void
-set_parm_used_in_post (tree decl, bool constify = true)
+set_parm_used_in_post (tree decl)
 {
   gcc_checking_assert (TREE_CODE (decl) == PARM_DECL);
-  DECL_LANG_FLAG_4 (decl) = constify;
-}
-
-/* Test if PARM_DECL is ODR used in a postcondition.  */
-
-static bool
-parm_used_in_post_p (const_tree decl)
-{
-  /* Check if this parameter is odr used within a function's postcondition  */
-  return ((TREE_CODE (decl) == PARM_DECL) && DECL_LANG_FLAG_4 (decl));
+  DECL_LANG_FLAG_4 (decl) = true;
 }
 
 /* If declaration DECL is a PARM_DECL and it appears in a postcondition, then
@@ -620,7 +611,7 @@ check_postconditions_in_redecl (tree olddecl, tree newdecl)
   for (; t1 && t1 != void_list_node;
        t1 = TREE_CHAIN (t1), t2 = TREE_CHAIN (t2))
     {
-      if (parm_used_in_post_p (t1))
+      if (PARAM_USED_IN_POSTCONDITION_P (t1))
 	{
 	  set_parm_used_in_post (t2);
 	  if (!dependent_type_p (TREE_TYPE (t2))
