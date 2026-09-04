@@ -10376,6 +10376,11 @@ cp_finish_decl (tree decl, tree init, bool init_const_expr_p,
       if (var_definition_p)
 	abstract_virtuals_error (decl, type);
 
+      /* A thread_local defined here may need this TU to emit its wrapper;
+	 see maybe_emit_tls_wrapper_for_definition.  */
+      if (var_definition_p)
+	maybe_emit_tls_wrapper_for_definition (decl);
+
       if (decomp && !cp_finish_decomp (decl, decomp, true))
 	decomp = NULL;
 
