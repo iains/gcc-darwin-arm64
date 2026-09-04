@@ -3668,6 +3668,12 @@ struct GTY(()) lang_decl {
 #define DECL_BEFRIENDING_CLASSES(NODE) \
   (LANG_DECL_FN_CHECK (NODE)->befriending_classes)
 
+/* For a tls wrapper or init function NODE, the VAR_DECL it wraps; the
+   field is shared with DECL_BEFRIENDING_CLASSES and THUNK_TARGET, so it
+   only holds a variable once decl_tls_wrapper_p (NODE) is known.  */
+#define WRAPPED_TLS_VAR(NODE) \
+  (LANG_DECL_FN_CHECK (NODE)->befriending_classes)
+
 /* Nonzero for FUNCTION_DECL means that this decl is a static
    member function.  */
 #define DECL_STATIC_FUNCTION_P(NODE) \
@@ -7837,6 +7843,9 @@ extern tree get_guard				(tree);
 extern tree get_guard_cond			(tree, bool);
 extern tree set_guard				(tree);
 extern bool var_needs_tls_wrapper		(tree);
+extern bool tls_wrapper_is_interface_p		(tree);
+extern void maybe_emit_tls_wrapper_for_definition (tree);
+extern tree tls_wrapper_for_var			(tree);
 extern tree maybe_get_tls_wrapper_call		(tree);
 extern void mark_needed				(tree);
 extern bool decl_needed_p			(tree);

@@ -4299,6 +4299,35 @@ get_local_tls_init_fn (location_t loc)
   return fn;
 }
 
+
+/* True when VAR's tls wrapper has to serve as the cross-TU interface: the
+   init function cannot be published, and VAR is not coalesced, so the
+   wrapper cannot simply be emitted in every TU that uses it.
+
+   This must answer the same way in every translation unit, so it does not
+   test whether the current TU holds VAR's definition; that is recorded on
+   the wrapper instead, by tls_wrapper_set_ownership.  */
+
+bool
+tls_wrapper_is_interface_p (tree var)
+{
+  return !TARGET_SUPPORTS_ALIASES && !vague_linkage_p (var);
+}
+
+/* FN is an interface tls wrapper for VAR.  Record on FN whether this
+   translation unit defines it, which is so exactly when this TU defines
+   VAR.  Recording it as FN's own externality keeps one answer, and it is
+   the one the middle end reads; DECL_INTERFACE_KNOWN asserts that
+   DECL_EXTERNAL has been decided, so set the two together.  */
+
+static void
+tls_wrapper_set_ownership (tree fn, tree var)
+{
+  DECL_EXTERNAL (fn) = DECL_REALLY_EXTERN (var);
+  DECL_NOT_REALLY_EXTERN (fn) = false;
+  DECL_INTERFACE_KNOWN (fn) = true;
+}
+
 /* Get a FUNCTION_DECL for the init function for the thread_local
    variable VAR.  The init function will be an alias to the function
    that initializes all the non-local TLS variables in the translation
@@ -4356,7 +4385,7 @@ get_tls_init_fn (tree var)
       DECL_IGNORED_P (fn) = 1;
       mark_used (fn);
 
-      DECL_BEFRIENDING_CLASSES (fn) = var;
+      WRAPPED_TLS_VAR (fn) = var;
 
       set_global_binding (fn);
     }
@@ -4366,13 +4395,26 @@ get_tls_init_fn (tree var)
 /* Get a FUNCTION_DECL for the init wrapper function for the thread_local
    variable VAR.  The wrapper function calls the init function (if any) for
    VAR and then returns a reference to VAR.  The wrapper function is used
-   in place of VAR everywhere VAR is mentioned.  */
+   in place of VAR everywhere VAR is mentioned.
+
+   FORCE_IFACE asks for the wrapper even where a use in the current TU
+   would not need one.  var_needs_tls_wrapper answers "does a use here need
+   wrapping?", and it is false once we can see the definition has no dynamic
+   initialization; however, a TU that only declares the variable cannot see
+   that, and emits a call to the wrapper regardless.  Where the wrapper is the
+   cross-TU interface, the defining TU must therefore provide one even for a
+   constant-initialized variable; its body simply returns the address.  */
 
 static tree
-get_tls_wrapper_fn (tree var)
+get_tls_wrapper_fn (tree var, bool force_iface = false)
 {
   /* Only C++11 TLS vars need this wrapper fn.  */
-  if (!var_needs_tls_wrapper (var))
+  if (!(force_iface
+	? (!error_operand_p (var)
+	   && CP_DECL_THREAD_LOCAL_P (var)
+	   && !DECL_GNU_TLS_P (var)
+	   && !DECL_FUNCTION_SCOPE_P (var))
+	: var_needs_tls_wrapper (var)))
     return NULL_TREE;
 
   tree sname = mangle_tls_wrapper_fn (var);
@@ -4392,17 +4434,41 @@ get_tls_wrapper_fn (tree var)
       DECL_ARTIFICIAL (fn) = true;
       DECL_IGNORED_P (fn) = 1;
       DECL_CONTEXT (fn) = FROB_CONTEXT (global_namespace);
-      /* The wrapper is inline and emitted everywhere var is used.  */
-      DECL_DECLARED_INLINE_P (fn) = true;
+      /* The wrapper is inline and emitted everywhere var is used -- except
+	 where it is instead the cross-TU interface, in which case a
+	 referencing TU imports it and marking it inline would warn that an
+	 inline function was used but never defined.  */
+      DECL_DECLARED_INLINE_P (fn) = !tls_wrapper_is_interface_p (var);
       if (TREE_PUBLIC (var))
 	{
-	  comdat_linkage (fn);
+	  /* The init function cannot be shared between TUs here
+	     (get_tls_init_fn falls back to the TU's local __tls_init), so the
+	     wrapper is what crosses the boundary: defined where the variable
+	     is defined, imported everywhere else.  Being the published symbol
+	     that fronts VAR, it follows VAR's binding, as get_tls_init_fn
+	     does where the init function is the published one.  */
+	  if (tls_wrapper_is_interface_p (var))
+	    {
+	      tls_wrapper_set_ownership (fn, var);
+	      DECL_VISIBILITY (fn) = DECL_VISIBILITY (var);
+	      DECL_VISIBILITY_SPECIFIED (fn) = DECL_VISIBILITY_SPECIFIED (var);
+	    }
+	  else
+	    {
+	      comdat_linkage (fn);
 #ifdef HAVE_GAS_HIDDEN
-	  /* Make the wrapper bind locally; there's no reason to share
-	     the wrapper between multiple shared objects.  */
-	  DECL_VISIBILITY (fn) = VISIBILITY_INTERNAL;
-	  DECL_VISIBILITY_SPECIFIED (fn) = true;
+	      /* Make the wrapper bind locally; there's no reason to share
+		 the wrapper between multiple shared objects.  */
+	      DECL_VISIBILITY (fn) = VISIBILITY_INTERNAL;
+	      DECL_VISIBILITY_SPECIFIED (fn) = true;
 #endif
+	    }
+	  /* VAR might have no definition at run time, in which case a
+	     reference to the wrapper must be resolvable to nothing as well;
+	     cf. get_tls_init_fn.  Only ever add weakness here: comdat_linkage
+	     above may already have supplied it.  */
+	  if (DECL_WEAK (var))
+	    DECL_WEAK (fn) = true;
 	}
       if (!TREE_PUBLIC (fn))
 	DECL_INTERFACE_KNOWN (fn) = true;
@@ -4416,11 +4482,73 @@ get_tls_wrapper_fn (tree var)
       DECL_PURE_P (fn) = true;
 #endif
 
-      DECL_BEFRIENDING_CLASSES (fn) = var;
+      WRAPPED_TLS_VAR (fn) = var;
 
       set_global_binding (fn);
     }
   return fn;
+}
+
+/* Return the tls wrapper for VAR, creating it if need be.  The module reader
+   uses this: wrappers are NOT streamed into a CMI, they are re-derived from
+   the variable on read.  */
+
+tree
+tls_wrapper_for_var (tree var)
+{
+  return get_tls_wrapper_fn (var, /*force_iface=*/true);
+}
+
+/* VAR is a thread_local variable whose definition has just been completed in
+   this translation unit.  Where its wrapper serves as the cross-TU interface
+   (no aliases, so the init function cannot be published), this TU must
+   provide that wrapper, even if it never actually uses VAR, and even if
+   this definition needs no dynamic initialization (because a TU that only
+   declares VAR cannot tell and calls the wrapper regardless).
+
+   This runs at the definition, during parsing, so that the wrapper is created
+   at the same stage an ordinary use creates it.  */
+
+void
+maybe_emit_tls_wrapper_for_definition (tree var)
+{
+  /* DECL_ARTIFICIAL excludes TLS guards, which are not interface symbols.  */
+  if (!VAR_P (var) || DECL_EXTERNAL (var) || !TREE_PUBLIC (var)
+      || DECL_ARTIFICIAL (var))
+    return;
+  if (!CP_DECL_THREAD_LOCAL_P (var) || !tls_wrapper_is_interface_p (var))
+    return;
+  if (tree wrapper = get_tls_wrapper_fn (var, /*force_iface=*/true))
+    {
+      /* An earlier use of VAR will have created the wrapper while VAR was
+	 still only declared; we have the definition now.  */
+      tls_wrapper_set_ownership (wrapper, var);
+      /* Emit it even if nothing here calls it: a referencing TU cannot see
+	 whether VAR needs dynamic init, and calls the wrapper regardless.  */
+      mark_needed (wrapper);
+
+      /* WRAPPER has replaced VAR as the interface symbol, so VAR itself must
+	 not be published: a TU that cannot see whether VAR needs dynamic
+	 initialization would otherwise be free to bind to it directly and so
+	 skip the guard.  Two exceptions, and both are cases where VAR is an
+	 interface in its own right: a constinit VAR carries the no-dynamic-init
+	 guarantee in its own declaration, and a weak VAR must stay public for
+	 its definitions to coalesce (it would not be a valid weak symbol
+	 otherwise).  A variable attached to a named module is a third such
+	 case: a TU that does not import the module cannot name it, since the
+	 mangling carries the module attachment, and one that does import it
+	 can see whether the initialization is dynamic.  Unpublishing it would
+	 also leave the CMI describing an external-linkage entity as having
+	 none, so every consumer would rebuild the wrapper as TU-local.
+	 No other implementation has settled this third case, so the choice
+	 here is ours for now and may have to change if one diverges.  */
+      if (!DECL_DECLARED_CONSTINIT_P (var) && !DECL_WEAK (var)
+	  && !(DECL_LANG_SPECIFIC (var) && DECL_MODULE_ATTACH_P (var)))
+	{
+	  TREE_PUBLIC (var) = false;
+	  DECL_INTERFACE_KNOWN (var) = true;
+	}
+    }
 }
 
 /* If EXPR is a thread_local variable that should be wrapped by init
@@ -4449,7 +4577,7 @@ maybe_get_tls_wrapper_call (tree expr)
 static void
 generate_tls_wrapper (tree fn)
 {
-  tree var = DECL_BEFRIENDING_CLASSES (fn);
+  tree var = WRAPPED_TLS_VAR (fn);
 
   start_preparsed_function (fn, NULL_TREE, SF_DEFAULT | SF_PRE_PARSED);
   tree body = begin_function_body ();
@@ -6029,7 +6157,10 @@ c_parse_final_cleanups (void)
 	      reconsider = true;
 	    }
 
-	  if (!DECL_INITIAL (decl) && decl_tls_wrapper_p (decl))
+	  if (!DECL_INITIAL (decl) && decl_tls_wrapper_p (decl)
+	      /* tls_wrapper_set_ownership recorded whether this TU defines
+		 the wrapper, so ask the wrapper, not the variable.  */
+	      && !DECL_REALLY_EXTERN (decl))
 	    generate_tls_wrapper (decl);
 
 	  if (!DECL_SAVED_TREE (decl))

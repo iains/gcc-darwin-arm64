@@ -2911,6 +2911,7 @@ enum tree_tag {
   tt_vtable,		/* A vtable.  */
   tt_thunk,		/* A thunk.  */
   tt_clone_ref,
+  tt_tls_wrapper_ref,	/* A thread_local wrapper, re-derived on read.  */
 
   tt_entity,		/* A extra-cluster entity.  */
 
@@ -9503,6 +9504,27 @@ trees_out::decl_node (tree decl, walk_kind ref)
       return false;
     }
 
+  /* Like a clone, a tls wrapper is a pure function of the entity it belongs
+     to, so write a reference to the var and re-derive the wrapper on read
+     rather than streaming it.  Gated as the wrapper's production as an
+     interface symbol is gated, so that a target whose wrapper is not an
+     interface symbol streams it as before.  The field is shared, so the
+     variable has to be checked for before it is used as one.  */
+  tree wrapped = (decl_tls_wrapper_p (decl) ? WRAPPED_TLS_VAR (decl)
+		  : NULL_TREE);
+  if (wrapped && VAR_P (wrapped) && tls_wrapper_is_interface_p (wrapped))
+    {
+      if (streaming_p ())
+	i (tt_tls_wrapper_ref);
+      tree_node (wrapped);
+      int tag = insert (decl);
+      if (streaming_p ())
+	dump (dumper::TREE)
+	&& dump ("Wrote:%d tls wrapper %N of %N", tag,
+		 DECL_NAME (decl), wrapped);
+      return false;
+    }
+
   if (DECL_CLONED_FUNCTION_P (decl))
     {
       tree target = get_clone_target (decl);
@@ -11090,6 +11112,23 @@ trees_in::tree_node (bool is_use)
 	    && dump ("Read:%d thunk %N to %N", tag, DECL_NAME (res), target);
 	else
 	  set_overrun ();
+      }
+      break;
+
+    case tt_tls_wrapper_ref:
+      {
+	tree var = tree_node ();
+
+	if (var && VAR_P (var))
+	  res = tls_wrapper_for_var (var);
+
+	if (!res)
+	  set_overrun ();
+	int tag = insert (res);
+	if (res)
+	  dump (dumper::TREE)
+	  && dump ("Read:%d tls wrapper %N of %N", tag,
+		   DECL_NAME (res), var);
       }
       break;
 
