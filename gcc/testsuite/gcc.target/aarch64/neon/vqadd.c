@@ -1,5 +1,6 @@
 /* { dg-do compile } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include "arm_neon_test.h"
 
@@ -117,44 +118,60 @@ TEST_UNIFORM_BINARY (vqaddq_s64, int64x2_t)
 
 /*
 ** test_vqaddb_u8:
-** lsl	w([0-9]+), w0, 24
-** adds	w([0-9]+), w\1, w1, lsl 24
-** csinv	w([0-9]+), w\2, wzr, cc
-** lsr	w0, w\3, 24
+*E lsl	w([0-9]+), w0, 24
+*E adds	w([0-9]+), w\1, w1, lsl 24
+*E csinv	w([0-9]+), w\2, wzr, cc
+*E lsr	w0, w\3, 24
+*M fmov	s([0-9]+), w0
+*M fmov	s([0-9]+), w1
+*M uqadd	b\1, b\1, b\2
+*M umov	w0, v\1\.b\[0\]
 ** ret
 */
 TEST_UNIFORM_BINARY (vqaddb_u8, uint8_t)
 
 /*
 ** test_vqaddb_s8:
-** lsl	w([0-9]+), w[01], 24
-** adds	w([0-9]+), w\1, w[01], lsl 24
-** asr	w([0-9]+), w\1, 31
-** eor	w([0-9]+), w\3, -2147483648
-** csinv	w([0-9]+), w\2, w\4, vc
-** asr	w0, w\5, 24
+*E lsl	w([0-9]+), w[01], 24
+*E adds	w([0-9]+), w\1, w[01], lsl 24
+*E asr	w([0-9]+), w\1, 31
+*E eor	w([0-9]+), w\3, -2147483648
+*E csinv	w([0-9]+), w\2, w\4, vc
+*E asr	w0, w\5, 24
+*M fmov	s([0-9]+), w0
+*M fmov	s([0-9]+), w1
+*M sqadd	b\1, b\1, b\2
+*M smov	w0, v\1\.b\[0\]
 ** ret
 */
 TEST_UNIFORM_BINARY (vqaddb_s8, int8_t)
 
 /*
 ** test_vqaddh_u16:
-** lsl	w([0-9]+), w0, 16
-** adds	w([0-9]+), w\1, w1, lsl 16
-** csinv	w([0-9]+), w\2, wzr, cc
-** lsr	w0, w\3, 16
+*E lsl	w([0-9]+), w0, 16
+*E adds	w([0-9]+), w\1, w1, lsl 16
+*E csinv	w([0-9]+), w\2, wzr, cc
+*E lsr	w0, w\3, 16
+*M fmov	s([0-9]+), w0
+*M fmov	s([0-9]+), w1
+*M uqadd	h\1, h\1, h\2
+*M umov	w0, v\1\.h\[0\]
 ** ret
 */
 TEST_UNIFORM_BINARY (vqaddh_u16, uint16_t)
 
 /*
 ** test_vqaddh_s16:
-** lsl	w([0-9]+), w[01], 16
-** adds	w([0-9]+), w\1, w[01], lsl 16
-** asr	w([0-9]+), w\1, 31
-** eor	w([0-9]+), w\3, -2147483648
-** csinv	w([0-9]+), w\2, w\4, vc
-** asr	w0, w\5, 16
+*E lsl	w([0-9]+), w[01], 16
+*E adds	w([0-9]+), w\1, w[01], lsl 16
+*E asr	w([0-9]+), w\1, 31
+*E eor	w([0-9]+), w\3, -2147483648
+*E csinv	w([0-9]+), w\2, w\4, vc
+*E asr	w0, w\5, 16
+*M fmov	s([0-9]+), w0
+*M fmov	s([0-9]+), w1
+*M sqadd	h\1, h\1, h\2
+*M smov	w0, v\1\.h\[0\]
 ** ret
 */
 TEST_UNIFORM_BINARY (vqaddh_s16, int16_t)
@@ -309,8 +326,10 @@ TEST_BINARY (vuqaddq_s64, int64x2_t, int64x2_t, uint64x2_t)
 
 /*
 ** test_vsqaddb_u8:
-** dup	v[0-9]+\.8b, w[01]
-** dup	v[0-9]+\.8b, w[01]
+*E dup	v[0-9]+\.8b, w[01]
+*E dup	v[0-9]+\.8b, w[01]
+*M fmov	s[0-9]+, w[01]
+*M fmov	s[0-9]+, w[01]
 ** usqadd	b[0-9]+, b[0-9]+
 ** umov	w0, v[0-9]+\.b\[0\]
 ** ret
@@ -319,8 +338,10 @@ TEST_BINARY (vsqaddb_u8, uint8_t, uint8_t, int8_t)
 
 /*
 ** test_vsqaddh_u16:
-** dup	v[0-9]+\.4h, w[01]
-** dup	v[0-9]+\.4h, w[01]
+*E dup	v[0-9]+\.4h, w[01]
+*E dup	v[0-9]+\.4h, w[01]
+*M fmov	s[0-9]+, w[01]
+*M fmov	s[0-9]+, w[01]
 ** usqadd	h[0-9]+, h[0-9]+
 ** umov	w0, v[0-9]+\.h\[0\]
 ** ret
@@ -349,20 +370,26 @@ TEST_BINARY (vsqaddd_u64, uint64_t, uint64_t, int64_t)
 
 /*
 ** test_vuqaddb_s8:
-** dup	v[0-9]+\.8b, w[01]
-** dup	v[0-9]+\.8b, w[01]
+*E dup	v[0-9]+\.8b, w[01]
+*E dup	v[0-9]+\.8b, w[01]
+*M fmov	s[0-9]+, w[01]
+*M fmov	s[0-9]+, w[01]
 ** suqadd	b[0-9]+, b[0-9]+
-** umov	w0, v[0-9]+\.b\[0\]
+*E umov	w0, v[0-9]+\.b\[0\]
+*M smov	w0, v[0-9]+\.b\[0\]
 ** ret
 */
 TEST_BINARY (vuqaddb_s8, int8_t, int8_t, uint8_t)
 
 /*
 ** test_vuqaddh_s16:
-** dup	v[0-9]+\.4h, w[01]
-** dup	v[0-9]+\.4h, w[01]
+*E dup	v[0-9]+\.4h, w[01]
+*E dup	v[0-9]+\.4h, w[01]
+*M fmov	s[0-9]+, w[01]
+*M fmov	s[0-9]+, w[01]
 ** suqadd	h[0-9]+, h[0-9]+
-** umov	w0, v[0-9]+\.h\[0\]
+*E umov	w0, v[0-9]+\.h\[0\]
+*M smov	w0, v[0-9]+\.h\[0\]
 ** ret
 */
 TEST_BINARY (vuqaddh_s16, int16_t, int16_t, uint16_t)

@@ -1,5 +1,6 @@
 /* { dg-do compile } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include "arm_neon_test.h"
 
@@ -19,7 +20,8 @@ TEST_BINARY (vqdmull_high_s16, int32x4_t, int16x8_t, int16x8_t)
 
 /*
 ** test_vqdmull_n_s16:
-** dup	v([0-9]+)\.4h, w0
+*E dup	v([0-9]+)\.4h, w0
+*M fmov	s([0-9]+), w0
 ** sqdmull	v0\.4s, v0\.4h, v\1\.h\[0\]
 ** ret
 */
@@ -27,7 +29,8 @@ TEST_BINARY (vqdmull_n_s16, int32x4_t, int16x4_t, int16_t)
 
 /*
 ** test_vqdmull_high_n_s16:
-** dup	v([0-9]+)\.4h, w0
+*E dup	v([0-9]+)\.4h, w0
+*M fmov	s([0-9]+), w0
 ** sqdmull2	v0\.4s, v0\.8h, v\1\.h\[0\]
 ** ret
 */
@@ -63,28 +66,38 @@ TEST_BINARY_N (vqdmull_high_laneq_s16, int32x4_t, int16x8_t, int16x8_t, 7)
 
 /*
 ** test_vqdmullh_s16:
-** dup	v([0-9]+)\.4h, w0
-** dup	v([0-9]+)\.4h, w1
-** sqdmull	s\2, h\2, h\1
-** fmov	w0, s\2
+*E dup	v([0-9]+)\.4h, w0
+*E dup	v([0-9]+)\.4h, w1
+*E sqdmull	s\2, h\2, h\1
+*E fmov	w0, s\2
+*M fmov	s([0-9]+), w0
+*M fmov	s([0-9]+), w1
+*M sqdmull	s\2, h\1, h\2
+*M fmov	w0, s\2
 ** ret
 */
 TEST_BINARY (vqdmullh_s16, int32_t, int16_t, int16_t)
 
 /*
 ** test_vqdmullh_lane_s16_3:
-** dup	v([0-9]+)\.4h, w0
-** sqdmull	s\1, h\1, v0\.h\[3\]
-** fmov	w0, s\1
+*E dup	v([0-9]+)\.4h, w0
+*E sqdmull	s\1, h\1, v0\.h\[3\]
+*E fmov	w0, s\1
+*M fmov	s([0-9]+), w0
+*M sqdmull	s([0-9]+), h\1, v0\.h\[3\]
+*M fmov	w0, s\2
 ** ret
 */
 TEST_BINARY_N (vqdmullh_lane_s16, int32_t, int16_t, int16x4_t, 3)
 
 /*
 ** test_vqdmullh_laneq_s16_7:
-** dup	v([0-9]+)\.4h, w0
-** sqdmull	s\1, h\1, v0\.h\[7\]
-** fmov	w0, s\1
+*E dup	v([0-9]+)\.4h, w0
+*E sqdmull	s\1, h\1, v0\.h\[7\]
+*E fmov	w0, s\1
+*M fmov	s([0-9]+), w0
+*M sqdmull	s([0-9]+), h\1, v0\.h\[7\]
+*M fmov	w0, s\2
 ** ret
 */
 TEST_BINARY_N (vqdmullh_laneq_s16, int32_t, int16_t, int16x8_t, 7)

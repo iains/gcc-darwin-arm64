@@ -1,5 +1,6 @@
 /* { dg-do compile } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include "arm_neon_test.h"
 
@@ -173,16 +174,20 @@ TEST_BINARY (vmulq_n_f64, float64x2_t, float64x2_t, float64_t)
 
 /*
 ** test_vmul_n_s16:
-** dup	v([0-9]+)\.4h, w0
-** mul	v0\.4h, v0\.4h, v\1\.h\[0\]
+*E dup	v([0-9]+)\.4h, w0
+*E mul	v0\.4h, v0\.4h, v\1\.h\[0\]
+*M fmov	s([0-9]+), w0
+*M mul	v0\.4h, v0\.4h, v\1\.h\[0\]
 ** ret
 */
 TEST_BINARY (vmul_n_s16, int16x4_t, int16x4_t, int16_t)
 
 /*
 ** test_vmulq_n_s16:
-** dup	v([0-9]+)\.4h, w0
-** mul	v0\.8h, v0\.8h, v\1\.h\[0\]
+*E dup	v([0-9]+)\.4h, w0
+*E mul	v0\.8h, v0\.8h, v\1\.h\[0\]
+*M fmov	s([0-9]+), w0
+*M mul	v0\.8h, v0\.8h, v\1\.h\[0\]
 ** ret
 */
 TEST_BINARY (vmulq_n_s16, int16x8_t, int16x8_t, int16_t)
@@ -205,16 +210,20 @@ TEST_BINARY (vmulq_n_s32, int32x4_t, int32x4_t, int32_t)
 
 /*
 ** test_vmul_n_u16:
-** dup	v([0-9]+)\.4h, w0
-** mul	v0\.4h, v0\.4h, v\1\.h\[0\]
+*E dup	v([0-9]+)\.4h, w0
+*E mul	v0\.4h, v0\.4h, v\1\.h\[0\]
+*M fmov	s([0-9]+), w0
+*M mul	v0\.4h, v0\.4h, v\1\.h\[0\]
 ** ret
 */
 TEST_BINARY (vmul_n_u16, uint16x4_t, uint16x4_t, uint16_t)
 
 /*
 ** test_vmulq_n_u16:
-** dup	v([0-9]+)\.4h, w0
-** mul	v0\.8h, v0\.8h, v\1\.h\[0\]
+*E dup	v([0-9]+)\.4h, w0
+*E mul	v0\.8h, v0\.8h, v\1\.h\[0\]
+*M fmov	s([0-9]+), w0
+*M mul	v0\.8h, v0\.8h, v\1\.h\[0\]
 ** ret
 */
 TEST_BINARY (vmulq_n_u16, uint16x8_t, uint16x8_t, uint16_t)
