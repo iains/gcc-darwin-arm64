@@ -18,7 +18,7 @@ __SVBool_t *h(void *);
 **	mov	\2, #?0
 *E	add	x0, sp, #?8
 *M	sub	x0, x29, #?264
-**	bl	g
+**	bl	_?g
 **	...
 **	mrs	.*
 **	...
@@ -27,7 +27,7 @@ __SVBool_t *h(void *);
 **	ldp	x29, x30, \[sp, #?272\]
 **	add	sp, sp, #?288
 **	ret
-**	bl	__stack_chk_fail
+**	bl	_?__stack_chk_fail
 */
 int test1() {
   int y[0x40];
@@ -47,7 +47,7 @@ int test1() {
 **	mov	\2, #?0
 *E	add	x0, sp, #?8
 *M	sub	x0, x29, #?1032
-**	bl	g
+**	bl	_?g
 **	...
 **	mrs	.*
 **	...
@@ -57,7 +57,7 @@ int test1() {
 *M	mov	sp, x29
 **	ldp	x29, x30, \[sp\], #?16
 **	ret
-**	bl	__stack_chk_fail
+**	bl	_?__stack_chk_fail
 */
 int test2() {
   int y[0x100];
@@ -88,7 +88,7 @@ int test2() {
 *M	mov	\3, #?0
 *M	addvl	x0, x29, #-18
 *M	sub	x0, x0, #264
-**	bl	h
+**	bl	_?h
 **	...
 **	mrs	.*
 **	...
@@ -102,7 +102,7 @@ int test2() {
 **	addvl	sp, sp, #18
 **	ldp	x29, x30, \[sp\], #?16
 **	ret
-**	bl	__stack_chk_fail
+**	bl	_?__stack_chk_fail
 */
 __SVBool_t test3() {
   int y[0x40];
