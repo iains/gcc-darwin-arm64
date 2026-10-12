@@ -1,6 +1,7 @@
 /* { dg-do compile } */
 /* { dg-options "-O3 -march=armv8-a" } */
-/* { dg-final { check-function-bodies "**" "" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #define N 1008
 
@@ -18,7 +19,8 @@ unsigned int d[N] = {0};
 **	cbz	x[0-9]+, \.L[0-9]+
 **	...
 **	tbl	v[0-9]+\.16b, \{v[0-9]+\.16b\}, v[0-9]+\.16b
-**	fmov	w0, s[0-9]+
+*E	fmov	w0, s[0-9]+
+*M	umov	w0, v[0-9]+\.b\[0\]
 **	ret
 **	...
 */

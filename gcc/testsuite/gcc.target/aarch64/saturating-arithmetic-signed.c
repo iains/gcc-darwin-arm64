@@ -1,6 +1,7 @@
 /* { dg-do run } */
 /* { dg-options "-O2 --save-temps -mearly-ra=none -fno-schedule-insns2" } */
-/* { dg-final { check-function-bodies "**" "" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include <limits.h>
 #include <stdbool.h>
@@ -198,6 +199,7 @@ ssub64_imm2 (int64_t __a)
 **	adds	w([0-9]+), w\1, w[01], lsl 24
 **	csinv	w([0-9]+), w\4, w\3, vc
 **	asr	w0, w\4, 24
+*M	sxtb	w0, w0
 **	ret
 */
 int8_t __attribute__((noipa))
@@ -216,6 +218,7 @@ sadd8 (int8_t __a, int8_t __b)
 **	subs	w([0-9]+), w\1, w1, lsl 24
 **	csel	w([0-9]+), w\4, w\3, vc
 **	asr	w0, w\5, 24
+*M	sxtb	w0, w0
 **	ret
 */
 int8_t __attribute__((noipa))
@@ -234,6 +237,7 @@ ssub8 (int8_t __a, int8_t __b)
 **	adds	w([0-9]+), w\1, w[01], lsl 16
 **	csinv	w([0-9]+), w\4, w\3, vc
 **	asr	w0, w\5, 16
+*M	sxth	w0, w0
 **	ret
 */
 int16_t __attribute__((noipa))
@@ -252,6 +256,7 @@ sadd16 (int16_t __a, int16_t __b)
 **	subs	w([0-9]+), w\1, w1, lsl 16
 **	csel	w([0-9]+), w\4, w\3, vc
 **	asr	w0, w\5, 16
+*M	sxth	w0, w0
 **	ret
 */
 int16_t __attribute__((noipa))

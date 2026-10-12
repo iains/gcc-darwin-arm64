@@ -1,12 +1,14 @@
 /* { dg-do compile } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include "arm_neon_test.h"
 
 /*
 ** test_vaddlv_s8:
 ** saddlv	h([0-9]+), v0\.8b
-** umov	w0, v\1\.h\[0\]
+*E umov	w0, v\1\.h\[0\]
+*M smov	w0, v\1\.h\[0\]
 ** ret
 */
 TEST_UNARY (vaddlv_s8, int16_t, int8x8_t)
@@ -30,7 +32,8 @@ TEST_UNARY (vaddlv_s32, int64_t, int32x2_t)
 /*
 ** test_vaddlv_u8:
 ** uaddlv	h([0-9]+), v0\.8b
-** umov	w0, v\1\.h\[0\]
+*E umov	w0, v\1\.h\[0\]
+*M fmov	w0, s\1
 ** ret
 */
 TEST_UNARY (vaddlv_u8, uint16_t, uint8x8_t)
@@ -54,7 +57,8 @@ TEST_UNARY (vaddlv_u32, uint64_t, uint32x2_t)
 /*
 ** test_vaddlvq_s8:
 ** saddlv	h([0-9]+), v0\.16b
-** umov	w0, v\1\.h\[0\]
+*E umov	w0, v\1\.h\[0\]
+*M smov	w0, v\1\.h\[0\]
 ** ret
 */
 TEST_UNARY (vaddlvq_s8, int16_t, int8x16_t)
@@ -78,7 +82,8 @@ TEST_UNARY (vaddlvq_s32, int64_t, int32x4_t)
 /*
 ** test_vaddlvq_u8:
 ** uaddlv	h([0-9]+), v0\.16b
-** umov	w0, v\1\.h\[0\]
+*E umov	w0, v\1\.h\[0\]
+*M fmov	w0, s\1
 ** ret
 */
 TEST_UNARY (vaddlvq_u8, uint16_t, uint8x16_t)
