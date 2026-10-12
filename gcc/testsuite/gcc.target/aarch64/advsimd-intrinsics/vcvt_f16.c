@@ -1,4 +1,8 @@
 /* { dg-require-effective-target arm_neon_fp16_hw { target { arm*-*-* } } } */
+/* advsimd-intrinsics.exp adds no global options on Darwin (the default CPU is
+   assumed to provide the features); fp16 is not in that default, so this test
+   needs the option explicitly.  */
+/* { dg-additional-options "-march=armv8.2-a+fp16" { target *-*-darwin* } } */
 #include <arm_neon.h>
 #include "arm-neon-ref.h"
 #include "compute-ref-data.h"
