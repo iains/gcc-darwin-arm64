@@ -1,5 +1,6 @@
 /* { dg-do compile } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include "arm_neon_test.h"
 
@@ -62,7 +63,8 @@ TEST_BINARY (vcle_f32, uint32x2_t, float32x2_t, float32x2_t)
 /*
 ** test_vcles_f32:
 ** fcmge	s[0-9]+, s1, s0
-** fmov	[wx]0, .+
+*E fmov	[wx]0, .+
+*M umov	w0, v1\.h\[0\]
 ** ret
 */
 TEST_BINARY (vcles_f32, uint16_t, float32_t, float32_t)

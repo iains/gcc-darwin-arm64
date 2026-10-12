@@ -1,5 +1,6 @@
 /* { dg-do compile } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include "arm_neon_test.h"
 
@@ -98,10 +99,14 @@ TEST_BINARY (vrshld_u64, uint64_t, uint64_t, int64_t)
 
 /*
 ** test_vqshlb_s8:
-** dup	v[0-9]+\.8b, w0
-** dup	v[0-9]+\.8b, w1
-** sqshl	b[0-9]+, b[0-9]+, b[0-9]+
-** umov	w0, v[0-9]+\.b\[0\]
+*E dup	v[0-9]+\.8b, w0
+*E dup	v[0-9]+\.8b, w1
+*E sqshl	b[0-9]+, b[0-9]+, b[0-9]+
+*E umov	w0, v[0-9]+\.b\[0\]
+*M fmov	s([0-9]+), w0
+*M fmov	s([0-9]+), w1
+*M sqshl	b\1, b\1, b\2
+*M smov	w0, v\1\.b\[0\]
 ** ret
 */
 TEST_BINARY (vqshlb_s8, int8_t, int8_t, int8_t)
