@@ -1,5 +1,6 @@
 /* { dg-do compile } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include "arm_neon_test.h"
 
@@ -61,18 +62,22 @@ TEST_UNIFORM_UNARY (vqabsq_s64, int64x2_t)
 
 /*
 ** test_vqabsb_s8:
-** dup	v([0-9]+)\.8b, w0
+*E dup	v([0-9]+)\.8b, w0
+*M fmov	s([0-9]+), w0
 ** sqabs	b([0-9]+), b\1
-** umov	w0, v\2\.b\[0\]
+*E umov	w0, v\2\.b\[0\]
+*M smov	w0, v\2\.b\[0\]
 ** ret
 */
 TEST_UNIFORM_UNARY (vqabsb_s8, int8_t)
 
 /*
 ** test_vqabsh_s16:
-** dup	v([0-9]+)\.4h, w0
+*E dup	v([0-9]+)\.4h, w0
+*M fmov	s([0-9]+), w0
 ** sqabs	h([0-9]+), h\1
-** umov	w0, v\2\.h\[0\]
+*E umov	w0, v\2\.h\[0\]
+*M smov	w0, v\2\.h\[0\]
 ** ret
 */
 TEST_UNIFORM_UNARY (vqabsh_s16, int16_t)

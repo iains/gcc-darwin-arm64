@@ -1,11 +1,13 @@
 /* { dg-do compile } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include "arm_neon_test.h"
 
 /*
 ** test_vmlal_n_u16:
-** dup	v([0-9]+)\.4h, w0
+*E dup	v([0-9]+)\.4h, w0
+*M fmov	s([0-9]+), w0
 ** umlal	v0\.4s, v1\.4h, v\1\.h\[0\]
 ** ret
 */
@@ -13,7 +15,8 @@ TEST_TERNARY (vmlal_n_u16, uint32x4_t, uint32x4_t, uint16x4_t, uint16_t)
 
 /*
 ** test_vmlal_high_n_u16:
-** dup	v([0-9]+)\.4h, w0
+*E dup	v([0-9]+)\.4h, w0
+*M fmov	s([0-9]+), w0
 ** umlal2	v0\.4s, v1\.8h, v\1\.h\[0\]
 ** ret
 */
@@ -49,7 +52,8 @@ TEST_TERNARY_N (vmlal_high_laneq_u16, uint32x4_t, uint32x4_t, uint16x8_t, uint16
 
 /*
 ** test_vmlal_n_s16:
-** dup	v([0-9]+)\.4h, w0
+*E dup	v([0-9]+)\.4h, w0
+*M fmov	s([0-9]+), w0
 ** smlal	v0\.4s, v1\.4h, v\1\.h\[0\]
 ** ret
 */
@@ -57,7 +61,8 @@ TEST_TERNARY (vmlal_n_s16, int32x4_t, int32x4_t, int16x4_t, int16_t)
 
 /*
 ** test_vmlal_high_n_s16:
-** dup	v([0-9]+)\.4h, w0
+*E dup	v([0-9]+)\.4h, w0
+*M fmov	s([0-9]+), w0
 ** smlal2	v0\.4s, v1\.8h, v\1\.h\[0\]
 ** ret
 */

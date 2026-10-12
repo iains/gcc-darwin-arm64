@@ -1,6 +1,7 @@
 /* { dg-do compile { target aarch64_asm_lut_ok } } */
 /* { dg-options "-O3 -march=armv9-a+lut -mautovec-preference=asimd-only --param=aarch64-vect-unroll-limit=1" } */
-/* { dg-final { check-function-bodies "**" "" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #define N 1008
 
@@ -18,7 +19,8 @@ unsigned short d[N] = {0};
 **	fmov	x[0-9]+, d[0-9]+
 **	...
 **	luti4	v[0-9]+\.16b, \{v[0-9]+\.16b\}, v[0-9]+\[0\]
-**	fmov	w0, s[0-9]+
+*E	fmov	w0, s[0-9]+
+*M	umov	w0, v[0-9]+\.b\[0\]
 **	ret
 **	...
 */
@@ -48,7 +50,8 @@ unsigned char f1 (void)
 **	madd	x[0-9]+, x[0-9]+, x[0-9]+, x[0-9]+
 **	...
 **	luti4	v[0-9]+\.16b, \{v[0-9]+\.16b\}, v[0-9]+\[0\]
-**	fmov	w0, s[0-9]+
+*E	fmov	w0, s[0-9]+
+*M	umov	w0, v[0-9]+\.h\[0\]
 **	ret
 **	...
 */

@@ -1,5 +1,6 @@
 /* { dg-do compile } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include "arm_neon_test.h"
 
@@ -103,9 +104,12 @@ TEST_BINARY_N (vqrshrun_high_n_s64, uint32x4_t, uint32x2_t, int64x2_t, 17)
 
 /*
 ** test_vqshrnh_n_s16_3:
-** dup	v[0-9]+\.4h, w0
-** sqshrn	b[0-9]+, h[0-9]+, 3
-** umov	w0, v[0-9]+\.b\[0\]
+*E dup	v[0-9]+\.4h, w0
+*E sqshrn	b[0-9]+, h[0-9]+, 3
+*E umov	w0, v[0-9]+\.b\[0\]
+*M fmov	s([0-9]+), w0
+*M sqshrn	b\1, h\1, 3
+*M smov	w0, v\1\.b\[0\]
 ** ret
 */
 TEST_UNARY_N (vqshrnh_n_s16, int8_t, int16_t, 3)
@@ -121,9 +125,12 @@ TEST_UNARY_N (vqrshrns_n_u32, uint16_t, uint32_t, 9)
 
 /*
 ** test_vqshrunh_n_s16_3:
-** dup	v[0-9]+\.4h, w0
-** sqshrun	b[0-9]+, h[0-9]+, 3
-** umov	w0, v[0-9]+\.h\[0\]
+*E dup	v[0-9]+\.4h, w0
+*E sqshrun	b[0-9]+, h[0-9]+, 3
+*E umov	w0, v[0-9]+\.h\[0\]
+*M fmov	s([0-9]+), w0
+*M sqshrun	b\1, h\1, 3
+*M umov	w0, v\1\.b\[0\]
 ** ret
 */
 TEST_UNARY_N (vqshrunh_n_s16, uint8_t, int16_t, 3)

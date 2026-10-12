@@ -1,5 +1,6 @@
 /* { dg-do compile } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include "arm_neon_test.h"
 
@@ -19,7 +20,8 @@ TEST_TERNARY (vqdmlal_high_s16, int32x4_t, int32x4_t, int16x8_t, int16x8_t)
 
 /*
 ** test_vqdmlal_n_s16:
-** dup	v([0-9]+)\.4h, w0
+*E dup	v([0-9]+)\.4h, w0
+*M fmov	s([0-9]+), w0
 ** sqdmlal	v0\.4s, v1\.4h, v\1\.h\[0\]
 ** ret
 */
@@ -27,7 +29,8 @@ TEST_TERNARY (vqdmlal_n_s16, int32x4_t, int32x4_t, int16x4_t, int16_t)
 
 /*
 ** test_vqdmlal_high_n_s16:
-** dup	v([0-9]+)\.4h, w0
+*E dup	v([0-9]+)\.4h, w0
+*M fmov	s([0-9]+), w0
 ** sqdmlal2	v0\.4s, v1\.8h, v\1\.h\[0\]
 ** ret
 */
@@ -63,31 +66,44 @@ TEST_TERNARY_N (vqdmlal_high_laneq_s16, int32x4_t, int32x4_t, int16x8_t, int16x8
 
 /*
 ** test_vqdmlalh_s16:
-** dup	v([0-9]+)\.4h, w2
-** dup	v([0-9]+)\.4h, w1
-** fmov	s([0-9]+), w0
-** sqdmlal	s\3, h\1, h\2
-** fmov	w0, s\3
+*E dup	v([0-9]+)\.4h, w2
+*E dup	v([0-9]+)\.4h, w1
+*E fmov	s([0-9]+), w0
+*E sqdmlal	s\3, h\1, h\2
+*E fmov	w0, s\3
+*M fmov	s([0-9]+), w0
+*M fmov	s([0-9]+), w1
+*M fmov	s([0-9]+), w2
+*M sqdmlal	s\1, h\2, h\3
+*M fmov	w0, s\1
 ** ret
 */
 TEST_TERNARY (vqdmlalh_s16, int32_t, int32_t, int16_t, int16_t)
 
 /*
 ** test_vqdmlalh_lane_s16_3:
-** dup	v([0-9]+)\.4h, w1
-** fmov	s([0-9]+), w0
-** sqdmlal	s\2, h\1, v0\.h\[3\]
-** fmov	w0, s\2
+*E dup	v([0-9]+)\.4h, w1
+*E fmov	s([0-9]+), w0
+*E sqdmlal	s\2, h\1, v0\.h\[3\]
+*E fmov	w0, s\2
+*M fmov	s([0-9]+), w0
+*M fmov	s([0-9]+), w1
+*M sqdmlal	s\1, h\2, v0\.h\[3\]
+*M fmov	w0, s\1
 ** ret
 */
 TEST_TERNARY_N (vqdmlalh_lane_s16, int32_t, int32_t, int16_t, int16x4_t, 3)
 
 /*
 ** test_vqdmlalh_laneq_s16_7:
-** dup	v([0-9]+)\.4h, w1
-** fmov	s([0-9]+), w0
-** sqdmlal	s\2, h\1, v0\.h\[7\]
-** fmov	w0, s\2
+*E dup	v([0-9]+)\.4h, w1
+*E fmov	s([0-9]+), w0
+*E sqdmlal	s\2, h\1, v0\.h\[7\]
+*E fmov	w0, s\2
+*M fmov	s([0-9]+), w0
+*M fmov	s([0-9]+), w1
+*M sqdmlal	s\1, h\2, v0\.h\[7\]
+*M fmov	w0, s\1
 ** ret
 */
 TEST_TERNARY_N (vqdmlalh_laneq_s16, int32_t, int32_t, int16_t, int16x8_t, 7)

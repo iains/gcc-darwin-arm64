@@ -1,6 +1,7 @@
 /* { dg-do compile } */
 /* { dg-options "-O3 -march=armv8-a" } */
-/* { dg-final { check-function-bodies "**" "" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #define N 1000
 short a[N] = {0};
@@ -18,7 +19,8 @@ short b[N] = {0};
 **	rbit	x[0-9]+, x[0-9]+
 **	clz	x[0-9]+, x[0-9]+
 **	lsr	x[0-9]+, x[0-9]+, 3
-**	ldrh	w0, \[x[0-9]+, x[0-9]+, lsl 1\]
+*E	ldrh	w0, \[x[0-9]+, x[0-9]+, lsl 1\]
+*M	ldrsh	w0, \[x[0-9]+, x[0-9]+, lsl 1\]
 **	...
 **	ret
 */

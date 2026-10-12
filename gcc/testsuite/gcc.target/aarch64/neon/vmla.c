@@ -1,5 +1,6 @@
 /* { dg-do compile } */
-/* { dg-final { check-function-bodies "**" "" } } */
+/* { dg-final { check-function-bodies {"**" "*E"} "" "" { target { ! *-*-darwin* } } } } */
+/* { dg-final { check-function-bodies {"**" "*M"} "" "" { target *-*-darwin* } } } */
 
 #include "arm_neon_test.h"
 
@@ -127,32 +128,40 @@ TEST_UNIFORM_TERNARY (vmlaq_f64, float64x2_t)
 
 /*
 ** test_vmla_n_s16:
-** dup	v([0-9]+)\.4h, w0
-** mla	v0\.4h, v1\.4h, v\1\.h\[0\]
+*E dup	v([0-9]+)\.4h, w0
+*E mla	v0\.4h, v1\.4h, v\1\.h\[0\]
+*M fmov	s([0-9]+), w0
+*M mla	v0\.4h, v1\.4h, v\1\.h\[0\]
 ** ret
 */
 TEST_TERNARY (vmla_n_s16, int16x4_t, int16x4_t, int16x4_t, int16_t)
 
 /*
 ** test_vmla_n_u16:
-** dup	v([0-9]+)\.4h, w0
-** mla	v0\.4h, v1\.4h, v\1\.h\[0\]
+*E dup	v([0-9]+)\.4h, w0
+*E mla	v0\.4h, v1\.4h, v\1\.h\[0\]
+*M fmov	s([0-9]+), w0
+*M mla	v0\.4h, v1\.4h, v\1\.h\[0\]
 ** ret
 */
 TEST_TERNARY (vmla_n_u16, uint16x4_t, uint16x4_t, uint16x4_t, uint16_t)
 
 /*
 ** test_vmlaq_n_s16:
-** dup	v([0-9]+)\.4h, w0
-** mla	v0\.8h, v1\.8h, v\1\.h\[0\]
+*E dup	v([0-9]+)\.4h, w0
+*E mla	v0\.8h, v1\.8h, v\1\.h\[0\]
+*M fmov	s([0-9]+), w0
+*M mla	v0\.8h, v1\.8h, v\1\.h\[0\]
 ** ret
 */
 TEST_TERNARY (vmlaq_n_s16, int16x8_t, int16x8_t, int16x8_t, int16_t)
 
 /*
 ** test_vmlaq_n_u16:
-** dup	v([0-9]+)\.4h, w0
-** mla	v0\.8h, v1\.8h, v\1\.h\[0\]
+*E dup	v([0-9]+)\.4h, w0
+*E mla	v0\.8h, v1\.8h, v\1\.h\[0\]
+*M fmov	s([0-9]+), w0
+*M mla	v0\.8h, v1\.8h, v\1\.h\[0\]
 ** ret
 */
 TEST_TERNARY (vmlaq_n_u16, uint16x8_t, uint16x8_t, uint16x8_t, uint16_t)

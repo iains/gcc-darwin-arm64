@@ -1,6 +1,11 @@
 /* Test the LDAR instruction generation from atomic acquire loads.  */
 /* { dg-do assemble } */
-/* { dg-additional-options "--save-temps -O1" } */
+/* { dg-additional-options "--save-temps" } */
+/* { dg-additional-options "-O1" { target { ! *-*-darwin* } } } */
+/* { dg-additional-options "-O2" { target *-*-darwin* } } */
+/* On Darwin the callee extends a narrow return value (darwinpcs D.3).  At -O1
+   that extension is kept after LDARB/LDARH, although they already zero-extend;
+   at -O2 it is removed.  */
 /* { dg-final { check-function-bodies "**" "" "" } } */
 
 #include <stdint.h>
