@@ -1,4 +1,5 @@
 /* { dg-do compile } */
+/* { dg-require-effective-target aarch64_mbig_endian } */
 /* { dg-options "-O2 -march=armv8-a+aes -mbig-endian" } */
 
 typedef unsigned long long u64;
