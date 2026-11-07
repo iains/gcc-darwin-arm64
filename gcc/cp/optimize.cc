@@ -292,15 +292,17 @@ maybe_thunk_body (tree fn, bool force)
   auto du = make_temp_override (deprecated_state,
 				UNAVAILABLE_DEPRECATED_SUPPRESS);
 
-  DECL_ABSTRACT_P (fn) = false;
-  if (!DECL_WEAK (fn))
+  /* A one-only cdtor has vague linkage however the target spells it.  */
+  if (!DECL_WEAK (fn) && !DECL_ONE_ONLY (fn))
     {
+      DECL_ABSTRACT_P (fn) = false;
       TREE_PUBLIC (fn) = false;
       DECL_EXTERNAL (fn) = false;
       DECL_INTERFACE_KNOWN (fn) = true;
     }
   else if (HAVE_COMDAT_GROUP)
     {
+      DECL_ABSTRACT_P (fn) = false;
       /* At eof, defer creation of mangling aliases temporarily.  */
       bool save_defer_mangling_aliases = defer_mangling_aliases;
       defer_mangling_aliases = true;
@@ -326,6 +328,32 @@ maybe_thunk_body (tree fn, bool force)
 	 have these flags set.  */
       DECL_WEAK (fn) = false;
       DECL_COMDAT (fn) = false;
+    }
+  else
+    {
+      /* Thunks branch to the unified body, so some translation unit has to
+	 commit to emitting it, but we cannot decide this while the final
+	 linkage decision is still outstanding.  */
+      if (!force && !DECL_INTERFACE_KNOWN (fn) && DECL_DEFER_OUTPUT (fn))
+	return 0;
+      DECL_ABSTRACT_P (fn) = false;
+      if (force)
+	{
+	  /* Thunking is compulsory when forced, so the thunks will exist
+	     whatever the linkage decision turns out to be; record that this
+	     translation unit defines the body they branch to.  */
+	  DECL_EXTERNAL (fn) = false;
+	  DECL_INTERFACE_KNOWN (fn) = true;
+	}
+      /* The unified body stays public; however it is an implementation
+	 detail rather than an interface, so hide it unless the source
+	 specified a visibility.  */
+      if (!DECL_VISIBILITY_SPECIFIED (fn)
+	  && DECL_VISIBILITY (fn) < VISIBILITY_HIDDEN)
+	{
+	  DECL_VISIBILITY (fn) = VISIBILITY_HIDDEN;
+	  DECL_VISIBILITY_SPECIFIED (fn) = true;
+	}
     }
 
   /* Find the vtt_parm, if present.  */
