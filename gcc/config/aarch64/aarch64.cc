@@ -8389,7 +8389,6 @@ aarch64_ms_variadic_abi_layout_arg (cumulative_args_t pcum_v,
   pcum->aapcs_arg_processed = true;
 }
 
-#if TARGET_MACHO
 /* Return true if a named argument of TYPE (a homogeneous aggregate if IS_HA)
    that is passed on the stack starts a new 8-byte slot, rather than being
    packed at its natural alignment.  A libcall argument has no TYPE; it is a
@@ -8404,7 +8403,6 @@ aarch64_darwin_no_pack_p (const_tree type, bool is_ha)
 	      || (TREE_CODE (type) == RECORD_TYPE && !is_ha)
 	      || TREE_CODE (type) == UNION_TYPE));
 }
-#endif
 
 /* Layout a function argument according to the AAPCS64 rules.  The rule
    numbers refer to the rule numbers in the AAPCS64.  ORIG_MODE is the
@@ -8592,7 +8590,14 @@ aarch64_layout_arg (cumulative_args_t pcum_v, const function_arg_info &arg)
       if (!pcum->silent_p && !TARGET_FLOAT)
 	aarch64_err_no_fpadvsimd (mode);
 
-      if (nvrn + nregs <= NUM_FP_ARG_REGS)
+      /* darwinpcs D.7.  */
+      if (TARGET_MACHO
+	  && !arg.named)
+	{
+	  pcum->aapcs_nextnvrn = NUM_FP_ARG_REGS;
+	  goto on_stack;
+	}
+      else if (nvrn + nregs <= NUM_FP_ARG_REGS)
 	{
 	  pcum->aapcs_nextnvrn = nvrn + nregs;
 	  if (!aarch64_composite_type_p (type, mode))
@@ -8641,6 +8646,14 @@ aarch64_layout_arg (cumulative_args_t pcum_v, const function_arg_info &arg)
   if (allocate_ncrn && (ncrn + nregs <= num_pcs_arg_regs (pcum->pcs_variant)))
     {
       gcc_assert (nregs == 0 || nregs == 1 || nregs == 2);
+
+      /* darwinpcs D.7.  */
+      if (TARGET_MACHO
+	  && !arg.named)
+	{
+	  pcum->aapcs_nextncrn = num_pcs_arg_regs (pcum->pcs_variant);
+	  goto on_stack;
+	}
 
       /* C.8 if the argument has an alignment of 16 then the NGRN is
 	 rounded up to the next even number.  */
@@ -8742,6 +8755,7 @@ on_stack:
 	 bytes.  It only requires the natural alignment for these.
 
 	 But we don't do this for:
+	  * unnamed parms in variadic functions
 	  * complex integer types
 	  * unions
 	  * aggregates (except for homogeneous ones which are handled as the
@@ -8978,6 +8992,28 @@ aarch64_function_arg_regno_p (unsigned regno)
   gcc_unreachable ();
 }
 
+/* Return true if, on Darwin, ARG starts a new 8-byte slot when it is passed on
+   the stack, rather than being packed at its natural alignment.  */
+
+static bool
+aarch64_darwin_new_slot_p (const function_arg_info &arg)
+{
+  /* darwinpcs D.7.  */
+  if (!arg.named)
+    return true;
+
+  /* darwinpcs D.1.  A zero-sized argument takes no space.  */
+  if (arg.type && integer_zerop (TYPE_SIZE (arg.type)))
+    return false;
+
+  machine_mode ag_mode;
+  int nregs;
+  bool is_ha = false;
+  aarch64_vfp_is_call_or_return_candidate (arg.mode, arg.type, &ag_mode,
+					   &nregs, &is_ha, true);
+  return aarch64_darwin_no_pack_p (arg.type, is_ha);
+}
+
 /* Implement FUNCTION_ARG_BOUNDARY.
    For AAPCS64, every parameter gets at least PARM_BOUNDARY bits of
    alignment, but will be given anything up to STACK_BOUNDARY bits
@@ -8997,36 +9033,22 @@ aarch64_function_arg_boundary (const function_arg_info &arg)
 							   &abi_break_gcc_14);
   /* We rely on aarch64_layout_arg and aarch64_gimplify_va_arg_expr
      to emit warnings about ABI incompatibility.  */
-#if TARGET_MACHO
-  /* Packed kinds keep their natural alignment; the kinds that are not packed
-     (complex integer types, unions and non-homogeneous records) start a new
-     slot, unless they are zero-sized and so occupy no stack space.  */
-  machine_mode comp_mode = VOIDmode;
-  int nregs = 0;
-  bool is_ha;
-  aarch64_vfp_is_call_or_return_candidate (arg.mode, arg.type, &comp_mode,
-					   &nregs, &is_ha, /*silent=*/true);
-  /* See aarch64_layout_arg for comment about mode sizes.  */
-  int size = (arg.type) ? int_size_in_bytes (arg.type)
-			: GET_MODE_SIZE (arg.mode).to_constant ();
-  if (size != 0 && aarch64_darwin_no_pack_p (arg.type, is_ha))
-    return MIN (MAX (alignment, PARM_BOUNDARY), STACK_BOUNDARY);
+  if (!TARGET_MACHO || aarch64_darwin_new_slot_p (arg))
+    alignment = MAX (alignment, PARM_BOUNDARY);
   return MIN (alignment, STACK_BOUNDARY);
-#else
-  alignment = MIN (MAX (alignment, PARM_BOUNDARY), STACK_BOUNDARY);
-  return alignment;
-#endif
 }
 
 #if TARGET_MACHO
-/* Implement TARGET_FUNCTION_ARG_ROUND_BOUNDARY for darwinpcs which allows
-   non-standard passing of byte-aligned items [D.2].
-   TODO: apply rounding (a small vector has a 4-byte slot, D.11).  */
+/* Implement TARGET_FUNCTION_ARG_ROUND_BOUNDARY for darwinpcs, which packs some
+   named arguments on the stack.  */
 
 static unsigned int
-aarch64_function_arg_round_boundary (const function_arg_info &)
+aarch64_darwin_function_arg_round_boundary (const function_arg_info &arg)
 {
-  return BITS_PER_UNIT;
+  if (aarch64_darwin_new_slot_p (arg))
+    return PARM_BOUNDARY;
+  /* darwinpcs D.11.  */
+  return aarch64_darwin_small_vector_p (arg.type) ? 32 : BITS_PER_UNIT;
 }
 #endif
 
@@ -24233,6 +24255,18 @@ aarch64_expand_builtin_va_start (tree valist, rtx nextarg)
   /* darwinpcs D.6.  */
   if (TARGET_MACHO)
     {
+      /* Named args may be packed, but the first unnamed arg starts at the
+	 next stack slot.  So recompute NEXTARG (as in
+	 expand_builtin_next_arg) with the offset rounded up to a slot.  */
+      rtx off = crtl->args.arg_offset_rtx;
+      if (CONST_INT_P (off) && (INTVAL (off) % UNITS_PER_WORD) != 0)
+	{
+	  HOST_WIDE_INT rounded = ROUND_UP (INTVAL (off), UNITS_PER_WORD);
+	  nextarg = expand_binop (ptr_mode, add_optab,
+				  crtl->args.internal_arg_pointer,
+				  GEN_INT (rounded), NULL_RTX, 0,
+				  OPTAB_LIB_WIDEN);
+	}
       std_expand_builtin_va_start (valist, nextarg);
       return;
     }
@@ -36522,8 +36556,9 @@ aarch64_run_selftests (void)
 #define TARGET_FUNCTION_ARG_BOUNDARY aarch64_function_arg_boundary
 
 #if TARGET_MACHO
-#undef TARGET_FUNCTION_ARG_ROUND_BOUNDARY
-#define TARGET_FUNCTION_ARG_ROUND_BOUNDARY aarch64_function_arg_round_boundary
+#undef  TARGET_FUNCTION_ARG_ROUND_BOUNDARY
+#define TARGET_FUNCTION_ARG_ROUND_BOUNDARY \
+  aarch64_darwin_function_arg_round_boundary
 #endif
 
 #undef TARGET_FUNCTION_ARG_PADDING
