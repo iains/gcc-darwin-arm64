@@ -102,6 +102,7 @@ target_triplet = @target@
 
 @ARCH_LOONGARCH_TRUE@@HAVE_IFUNC_TRUE@@PARTIAL_VXWORKS_FALSE@am__append_5 = $(addsuffix _16_1_.lo,$(SIZEOBJS))
 @ARCH_AARCH64_LINUX_TRUE@@PARTIAL_VXWORKS_FALSE@am__append_6 = atomic_16.S
+@ARCH_AARCH64_DARWIN_TRUE@@PARTIAL_VXWORKS_FALSE@am__append_7 = atomic_16.S
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/../config/acx.m4 \
@@ -163,12 +164,15 @@ am__installdirs = "$(DESTDIR)$(toolexeclibdir)"
 LTLIBRARIES = $(noinst_LTLIBRARIES) $(toolexeclib_LTLIBRARIES)
 @ARCH_AARCH64_LINUX_TRUE@@PARTIAL_VXWORKS_FALSE@am__objects_1 =  \
 @ARCH_AARCH64_LINUX_TRUE@@PARTIAL_VXWORKS_FALSE@	atomic_16.lo
+@ARCH_AARCH64_DARWIN_TRUE@@PARTIAL_VXWORKS_FALSE@am__objects_2 =  \
+@ARCH_AARCH64_DARWIN_TRUE@@PARTIAL_VXWORKS_FALSE@	atomic_16.lo
 @PARTIAL_VXWORKS_FALSE@am_libatomic_la_OBJECTS = gload.lo gstore.lo \
 @PARTIAL_VXWORKS_FALSE@	gcas.lo gexch.lo glfree.lo lock.lo \
 @PARTIAL_VXWORKS_FALSE@	init.lo fenv.lo fence.lo flag.lo \
-@PARTIAL_VXWORKS_FALSE@	$(am__objects_1)
+@PARTIAL_VXWORKS_FALSE@	$(am__objects_1) $(am__objects_2)
 @PARTIAL_VXWORKS_TRUE@am_libatomic_la_OBJECTS = fenv.lo fence.lo \
-@PARTIAL_VXWORKS_TRUE@	flag.lo $(am__objects_1)
+@PARTIAL_VXWORKS_TRUE@	flag.lo $(am__objects_1) \
+@PARTIAL_VXWORKS_TRUE@	$(am__objects_2)
 libatomic_la_OBJECTS = $(am_libatomic_la_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
@@ -178,13 +182,13 @@ libatomic_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
 	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
 	$(libatomic_la_LDFLAGS) $(LDFLAGS) -o $@
 libatomic_convenience_la_DEPENDENCIES = $(libatomic_la_LIBADD)
-@PARTIAL_VXWORKS_FALSE@am__objects_2 = gload.lo gstore.lo gcas.lo \
+@PARTIAL_VXWORKS_FALSE@am__objects_3 = gload.lo gstore.lo gcas.lo \
 @PARTIAL_VXWORKS_FALSE@	gexch.lo glfree.lo lock.lo init.lo \
 @PARTIAL_VXWORKS_FALSE@	fenv.lo fence.lo flag.lo \
-@PARTIAL_VXWORKS_FALSE@	$(am__objects_1)
-@PARTIAL_VXWORKS_TRUE@am__objects_2 = fenv.lo fence.lo flag.lo \
-@PARTIAL_VXWORKS_TRUE@	$(am__objects_1)
-am_libatomic_convenience_la_OBJECTS = $(am__objects_2)
+@PARTIAL_VXWORKS_FALSE@	$(am__objects_1) $(am__objects_2)
+@PARTIAL_VXWORKS_TRUE@am__objects_3 = fenv.lo fence.lo flag.lo \
+@PARTIAL_VXWORKS_TRUE@	$(am__objects_1) $(am__objects_2)
+am_libatomic_convenience_la_OBJECTS = $(am__objects_3)
 libatomic_convenience_la_OBJECTS =  \
 	$(am_libatomic_convenience_la_OBJECTS)
 AM_V_P = $(am__v_P_@AM_V@)
@@ -439,9 +443,10 @@ libatomic_la_LDFLAGS = $(libatomic_version_info) $(libatomic_version_script) \
 
 @PARTIAL_VXWORKS_FALSE@libatomic_la_SOURCES = gload.c gstore.c gcas.c \
 @PARTIAL_VXWORKS_FALSE@	gexch.c glfree.c lock.c init.c fenv.c \
-@PARTIAL_VXWORKS_FALSE@	fence.c flag.c $(am__append_6)
+@PARTIAL_VXWORKS_FALSE@	fence.c flag.c $(am__append_6) \
+@PARTIAL_VXWORKS_FALSE@	$(am__append_7)
 @PARTIAL_VXWORKS_TRUE@libatomic_la_SOURCES = fenv.c fence.c flag.c \
-@PARTIAL_VXWORKS_TRUE@	$(am__append_6)
+@PARTIAL_VXWORKS_TRUE@	$(am__append_6) $(am__append_7)
 @PARTIAL_VXWORKS_FALSE@SIZEOBJS = load store cas exch fadd fsub fand fior fxor fnand tas
 @PARTIAL_VXWORKS_FALSE@EXTRA_libatomic_la_SOURCES = $(addsuffix _n.c,$(SIZEOBJS))
 @PARTIAL_VXWORKS_FALSE@libatomic_la_DEPENDENCIES = $(libatomic_la_LIBADD) $(libatomic_version_dep)
