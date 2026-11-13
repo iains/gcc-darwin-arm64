@@ -161,6 +161,9 @@ endif
 if ARCH_AARCH64_LINUX
 libatomic_la_SOURCES += atomic_16.S
 endif
+if ARCH_AARCH64_DARWIN
+libatomic_la_SOURCES += atomic_16.S
+endif
 endif
 
 libatomic_convenience_la_SOURCES = $(libatomic_la_SOURCES)
