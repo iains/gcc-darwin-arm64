@@ -302,6 +302,8 @@ AC_SUBST(tmake_file)
 AM_CONDITIONAL(HAVE_IFUNC, test x$libat_cv_have_ifunc = xyes)
 AM_CONDITIONAL(ARCH_AARCH64_LINUX,
 	       [expr "$config_path" : ".* linux/aarch64 .*" > /dev/null])
+AM_CONDITIONAL(ARCH_AARCH64_DARWIN,
+	       [expr "$config_path" : ".* darwin/aarch64 .*" > /dev/null])
 AM_CONDITIONAL(ARCH_ARM_LINUX,
 	       [expr "$config_path" : ".* linux/arm .*" > /dev/null])
 AM_CONDITIONAL(ARCH_LOONGARCH,
