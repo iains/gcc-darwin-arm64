@@ -1,5 +1,5 @@
 // { dg-do run { target c++26 xfail *-*-* } }
-// { dg-options "-D_GLIBCXX_DEBUG_BACKTRACE -lstdc++exp" }
+// { dg-options "-D_GLIBCXX_DEBUG_BACKTRACE" }
 // { dg-require-cpp-feature-test __cpp_lib_stacktrace }
 
 #include <debug/inplace_vector>
