@@ -168,6 +168,9 @@ host_detect_local_cpu (int argc, const char **argv)
     case 0xf76c5b1a: /* Sotra (M5 Pro and Max).  */
       res = "apple-m5";
       break;
+    case 0x6d0ccb0c: /* Komodo (M6).  */
+      res = "apple-m6";
+      break;
     default:
       /* An unrecognised family: use the baseline Apple core.  */
       res = "apple-m1";
