@@ -1,5 +1,4 @@
 // { dg-do run { target c++26 xfail c++26 } }
-// { dg-options "-lstdc++exp" }
 // { dg-require-cpp-feature-test __cpp_lib_debugging }
 #include <debugging>
 #include <type_traits>
