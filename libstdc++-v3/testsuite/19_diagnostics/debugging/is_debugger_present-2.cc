@@ -1,5 +1,4 @@
 // { dg-do run { target c++26 } }
-// { dg-options "-lstdc++exp" }
 // { dg-require-cpp-feature-test __cpp_lib_debugging }
 // { dg-xfail-run-if "no replaceable functions on AIX" { powerpc-ibm-aix* } }
 
