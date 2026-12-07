@@ -2,6 +2,15 @@
 // { dg-require-effective-target fstack_protector }
 // { dg-options "-O2 -fno-strict-aliasing -msse4.2 -mfpmath=sse -fPIC -fstack-protector-strong -O2 -fomit-frame-pointer" }
 
+/* This test pins rbp, rbx, r13 and r14 as global register variables.  Those are
+   all call-saved in the psABI, so main() destroys them without restoring, and
+   returning from main() then re-enters the C runtime with rbp holding a data
+   pointer rather than a frame pointer.  On Darwin that faults during teardown,
+   after the code under test has run correctly.  Leave via _exit() so the test
+   exercises the codegen it was written for without returning through a runtime
+   that needs those registers intact.  */
+extern "C" void _exit(int);
+
 struct p2_icode *ipc;
 register int pars asm("r13");
 register struct processor *cur_pro asm("rbp");
@@ -92,5 +101,5 @@ int main()
   ipc = &fake_ipc;
   cur_pro = &fake_proc;
   p2_ep_REBIND_IPC();
-  return 0;
+  _exit(0);
 }
