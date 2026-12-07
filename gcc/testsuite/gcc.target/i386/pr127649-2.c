@@ -2,6 +2,11 @@
 /* { dg-do run } */
 /* { dg-options "-O2 -msse2 -mno-avx" } */
 /* { dg-require-effective-target fenv_exceptions } */
+/* The included file raises the ISA per function, so this whole translation
+   unit is assembled with AVX-512VL in it whatever main() dispatches: the
+   __builtin_cpu_supports tests below cover hardware variation, not what the
+   assembler can encode.  Require the toolchain to be able to assemble it.  */
+/* { dg-require-effective-target avx512vl } */
 /* { dg-additional-options "-mfpmath=sse" { target ia32 } } */
 
 #include <fenv.h>
