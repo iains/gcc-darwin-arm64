@@ -865,7 +865,9 @@ lm32_std_gimplify_va_arg_expr (tree valist, tree ap_reg, tree type, gimple_seq *
    }
 
   align = PARM_BOUNDARY / BITS_PER_UNIT;
-  boundary = targetm.calls.function_arg_boundary (TYPE_MODE (type), type);
+  boundary
+    = targetm.calls.function_arg_boundary (function_arg_info (type,
+							      /*named=*/false));
 
   /* When we align parameter on stack for caller, if the parameter
      alignment is beyond MAX_SUPPORTED_STACK_ALIGNMENT, it will be

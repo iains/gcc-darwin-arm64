@@ -727,11 +727,12 @@ init_cumulative_args (CUMULATIVE_ARGS *cum, tree fntype,
    values.  */
 
 machine_mode
-rs6000_promote_function_mode (const_tree type ATTRIBUTE_UNUSED,
-			      machine_mode mode,
-			      int *punsignedp ATTRIBUTE_UNUSED,
-			      const_tree, int for_return ATTRIBUTE_UNUSED)
+rs6000_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
+			      int *punsignedp ATTRIBUTE_UNUSED, const_tree,
+			      int for_return ATTRIBUTE_UNUSED)
 {
+  machine_mode mode = arg.mode;
+
   if (GET_MODE_CLASS (mode) == MODE_INT
       && GET_MODE_SIZE (mode) < (TARGET_32BIT ? 4 : 8))
     mode = TARGET_32BIT ? SImode : DImode;
@@ -847,8 +848,10 @@ rs6000_function_arg_padding (machine_mode mode, const_tree type)
    Quadword align large synthetic vector types.   */
 
 unsigned int
-rs6000_function_arg_boundary (machine_mode mode, const_tree type)
+rs6000_function_arg_boundary (const function_arg_info &arg)
 {
+  const_tree type = arg.type;
+  machine_mode mode = arg.mode;
   machine_mode elt_mode;
   int n_elts;
 
@@ -916,7 +919,8 @@ rs6000_parm_start (machine_mode mode, const_tree type,
 {
   unsigned int align;
 
-  align = rs6000_function_arg_boundary (mode, type) / PARM_BOUNDARY - 1;
+  function_arg_info arg (const_cast<tree> (type), mode, /*named=*/true);
+  align = rs6000_function_arg_boundary (arg) / PARM_BOUNDARY - 1;
   return nwords + (-(rs6000_parm_offset () + nwords) & align);
 }
 
@@ -2631,7 +2635,9 @@ rs6000_gimplify_va_arg (tree valist, tree type, gimple_seq *pre_p,
       unsigned HOST_WIDE_INT align, boundary;
       tree valist_tmp = get_initialized_tmp_var (valist, pre_p, NULL);
       align = PARM_BOUNDARY / BITS_PER_UNIT;
-      boundary = rs6000_function_arg_boundary (TYPE_MODE (type), type);
+      boundary
+	= rs6000_function_arg_boundary (function_arg_info (type,
+							   /*named=*/false));
       if (boundary > MAX_SUPPORTED_STACK_ALIGNMENT)
 	boundary = MAX_SUPPORTED_STACK_ALIGNMENT;
       boundary /= BITS_PER_UNIT;

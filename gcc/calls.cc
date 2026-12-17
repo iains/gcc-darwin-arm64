@@ -1545,10 +1545,10 @@ initialize_argument_information (int num_actuals ATTRIBUTE_UNUSED,
 	type = integer_type_node;
 
       arg.type = type;
-      arg.mode
-	= promote_function_mode (type, TYPE_MODE (type), &unsignedp,
-				 fndecl ? TREE_TYPE (fndecl) : fntype, 0);
-
+      arg.mode = TYPE_MODE (type);
+      arg.mode = promote_function_mode (args_so_far, arg,
+					fndecl ? TREE_TYPE (fndecl) : fntype,
+					&unsignedp);
       args[i].unsignedp = unsignedp;
       args[i].mode = arg.mode;
 
@@ -1590,7 +1590,7 @@ initialize_argument_information (int num_actuals ATTRIBUTE_UNUSED,
       if (args[i].reg == 0 || args[i].partial != 0
 	       || reg_parm_stack_space > 0
 	       || args[i].pass_on_stack)
-	locate_and_pad_parm (arg.mode, type,
+	locate_and_pad_parm (arg,
 #ifdef STACK_PARMS_IN_REG_PARM_AREA
 			     1,
 #else
@@ -4197,6 +4197,22 @@ split_complex_types (tree types)
    `const' calls, LCT_PURE for `pure' calls, or another LCT_ value for
    other types of library calls.  */
 
+/* Initialize *ARGS_SO_FAR for a call to the library function FUN, which
+   returns a value of mode OUTMODE and takes NARGS arguments.  */
+
+void
+init_cumulative_libcall_args (CUMULATIVE_ARGS *args_so_far,
+			      machine_mode outmode ATTRIBUTE_UNUSED,
+			      rtx fun ATTRIBUTE_UNUSED,
+			      int nargs ATTRIBUTE_UNUSED)
+{
+#ifdef INIT_CUMULATIVE_LIBCALL_ARGS
+  INIT_CUMULATIVE_LIBCALL_ARGS (*args_so_far, outmode, fun);
+#else
+  INIT_CUMULATIVE_ARGS (*args_so_far, NULL_TREE, fun, 0, nargs);
+#endif
+}
+
 rtx
 emit_library_call_value_1 (int retval, rtx orgfun, rtx value,
 			   enum libcall_type fn_type,
@@ -4328,11 +4344,7 @@ emit_library_call_value_1 (int retval, rtx orgfun, rtx value,
   argvec = XALLOCAVEC (struct arg, nargs + 1);
   memset (argvec, 0, (nargs + 1) * sizeof (struct arg));
 
-#ifdef INIT_CUMULATIVE_LIBCALL_ARGS
-  INIT_CUMULATIVE_LIBCALL_ARGS (args_so_far_v, outmode, fun);
-#else
-  INIT_CUMULATIVE_ARGS (args_so_far_v, NULL_TREE, fun, 0, nargs);
-#endif
+  init_cumulative_libcall_args (&args_so_far_v, outmode, fun, nargs);
   args_so_far = pack_cumulative_args (&args_so_far_v);
 
   args_size.constant = 0;
@@ -4364,7 +4376,7 @@ emit_library_call_value_1 (int retval, rtx orgfun, rtx value,
       argvec[count].reg = targetm.calls.function_arg (args_so_far, ptr_arg);
       gcc_assert (targetm.calls.arg_partial_bytes (args_so_far, ptr_arg) == 0);
 
-      locate_and_pad_parm (Pmode, NULL_TREE,
+      locate_and_pad_parm (ptr_arg,
 #ifdef STACK_PARMS_IN_REG_PARM_AREA
 			   1,
 #else
@@ -4441,8 +4453,10 @@ emit_library_call_value_1 (int retval, rtx orgfun, rtx value,
 	  val = force_operand (XEXP (slot, 0), NULL_RTX);
 	}
 
-      arg.mode = promote_function_mode (NULL_TREE, arg.mode, &unsigned_p,
-					NULL_TREE, 0);
+      /* Library call arguments have no type.  */
+      gcc_checking_assert (arg.type == NULL_TREE);
+      arg.mode = promote_function_mode (args_so_far, arg, NULL_TREE,
+					&unsigned_p);
       argvec[count].mode = arg.mode;
       argvec[count].value = convert_modes (arg.mode, GET_MODE (val), val,
 					   unsigned_p);
@@ -4455,7 +4469,7 @@ emit_library_call_value_1 (int retval, rtx orgfun, rtx value,
 	  || argvec[count].partial != 0
 	  || reg_parm_stack_space > 0)
 	{
-	  locate_and_pad_parm (arg.mode, NULL_TREE,
+	  locate_and_pad_parm (arg,
 #ifdef STACK_PARMS_IN_REG_PARM_AREA
 			       1,
 #else

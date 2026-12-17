@@ -2050,9 +2050,9 @@ nds32_function_arg_advance (cumulative_args_t ca,
 }
 
 static unsigned int
-nds32_function_arg_boundary (machine_mode mode, const_tree type)
+nds32_function_arg_boundary (const function_arg_info &arg)
 {
-  return (nds32_needs_double_word_align (mode, type)
+  return (nds32_needs_double_word_align (arg.mode, arg.type)
 	  ? NDS32_DOUBLE_WORD_ALIGNMENT
 	  : PARM_BOUNDARY);
 }

@@ -140,42 +140,40 @@ default_unspec_may_trap_p (const_rtx x, unsigned flags)
 }
 
 machine_mode
-default_promote_function_mode (const_tree type ATTRIBUTE_UNUSED,
-			       machine_mode mode,
+default_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
 			       int *punsignedp ATTRIBUTE_UNUSED,
 			       const_tree funtype ATTRIBUTE_UNUSED,
 			       int for_return ATTRIBUTE_UNUSED)
 {
-  if (type != NULL_TREE && for_return == 2)
-    return promote_mode (type, mode, punsignedp);
-  return mode;
+  if (arg.type != NULL_TREE && for_return == 2)
+    return promote_mode (arg.type, arg.mode, punsignedp);
+  return arg.mode;
 }
 
 machine_mode
-default_promote_function_mode_always_promote (const_tree type,
-					      machine_mode mode,
-					      int *punsignedp,
-					      const_tree funtype ATTRIBUTE_UNUSED,
-					      int for_return ATTRIBUTE_UNUSED)
+default_promote_function_mode_always_promote
+  (cumulative_args_t, const function_arg_info &arg, int *punsignedp,
+   const_tree funtype ATTRIBUTE_UNUSED, int for_return ATTRIBUTE_UNUSED)
 {
-  return promote_mode (type, mode, punsignedp);
+  return promote_mode (arg.type, arg.mode, punsignedp);
 }
 
 /* Sign-extend signed 8/16-bit integer arguments to 32 bits and
    zero-extend unsigned 8/16-bit integer arguments to 32 bits.  */
 
 machine_mode
-default_promote_function_mode_sign_extend (const_tree type,
-					   machine_mode mode,
+default_promote_function_mode_sign_extend (cumulative_args_t,
+					   const function_arg_info &arg,
 					   int *punsignedp,
 					   const_tree, int)
 {
+  machine_mode mode = arg.mode;
   if (GET_MODE_CLASS (mode) == MODE_INT
       && (GET_MODE_SIZE (as_a <scalar_int_mode> (mode))
 	  < GET_MODE_SIZE (SImode)))
     return SImode;
 
-  return promote_mode (type, mode, punsignedp);
+  return promote_mode (arg.type, mode, punsignedp);
 }
 
 machine_mode
@@ -911,15 +909,13 @@ default_function_incoming_arg (cumulative_args_t, const function_arg_info &)
 }
 
 unsigned int
-default_function_arg_boundary (machine_mode mode ATTRIBUTE_UNUSED,
-			       const_tree type ATTRIBUTE_UNUSED)
+default_function_arg_boundary (const function_arg_info &)
 {
   return PARM_BOUNDARY;
 }
 
 unsigned int
-default_function_arg_round_boundary (machine_mode mode ATTRIBUTE_UNUSED,
-				     const_tree type ATTRIBUTE_UNUSED)
+default_function_arg_round_boundary (const function_arg_info &)
 {
   return PARM_BOUNDARY;
 }
@@ -2690,7 +2686,9 @@ std_gimplify_va_arg_expr (tree valist, tree type, gimple_seq *pre_p,
    }
 
   align = PARM_BOUNDARY / BITS_PER_UNIT;
-  boundary = targetm.calls.function_arg_boundary (TYPE_MODE (type), type);
+  boundary
+    = targetm.calls.function_arg_boundary (function_arg_info (type,
+							      /*named=*/false));
 
   /* When we align parameter on stack for caller, if the parameter
      alignment is beyond MAX_SUPPORTED_STACK_ALIGNMENT, it will be

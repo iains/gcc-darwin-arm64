@@ -755,9 +755,9 @@ nvptx_function_arg_advance (cumulative_args_t cum_v, const function_arg_info &)
    been promoted and/or converted to invisible reference.  */
 
 static unsigned
-nvptx_function_arg_boundary (machine_mode mode, const_tree ARG_UNUSED (type))
+nvptx_function_arg_boundary (const function_arg_info &arg)
 {
-  return GET_MODE_ALIGNMENT (mode);
+  return GET_MODE_ALIGNMENT (arg.mode);
 }
 
 /* Handle the TARGET_STRICT_ARGUMENT_NAMING target hook.
@@ -837,10 +837,13 @@ nvptx_return_in_memory (const_tree type, const_tree)
 /* Implement TARGET_PROMOTE_FUNCTION_MODE.  */
 
 static machine_mode
-nvptx_promote_function_mode (const_tree type, machine_mode mode,
-			     int *ARG_UNUSED (punsignedp),
-			     const_tree funtype, int for_return)
+nvptx_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
+			     int *ARG_UNUSED (punsignedp), const_tree funtype,
+			     int for_return)
 {
+  const_tree type = arg.type;
+  machine_mode mode = arg.mode;
+
   return promote_arg (mode, for_return || !type || TYPE_ARG_TYPES (funtype));
 }
 

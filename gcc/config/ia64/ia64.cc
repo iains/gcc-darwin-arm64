@@ -209,8 +209,7 @@ static rtx ia64_function_incoming_arg (cumulative_args_t,
 static void ia64_function_arg_advance (cumulative_args_t,
 				       const function_arg_info &);
 static pad_direction ia64_function_arg_padding (machine_mode, const_tree);
-static unsigned int ia64_function_arg_boundary (machine_mode,
-						const_tree);
+static unsigned int ia64_function_arg_boundary (const function_arg_info &);
 static bool ia64_function_ok_for_sibcall (tree, tree);
 static bool ia64_return_in_memory (const_tree, const_tree);
 static rtx ia64_function_value (const_tree, const_tree, bool);
@@ -5113,20 +5112,20 @@ ia64_function_arg_advance (cumulative_args_t cum_v,
    even though their normal alignment is 8 bytes.  See ia64_function_arg.  */
 
 static unsigned int
-ia64_function_arg_boundary (machine_mode mode, const_tree type)
+ia64_function_arg_boundary (const function_arg_info &arg)
 {
-  if (mode == TFmode && TARGET_HPUX && TARGET_ILP32)
+  if (arg.mode == TFmode && TARGET_HPUX && TARGET_ILP32)
     return PARM_BOUNDARY * 2;
 
-  if (type)
+  if (arg.type)
     {
-      if (TYPE_ALIGN (type) > PARM_BOUNDARY)
+      if (TYPE_ALIGN (arg.type) > PARM_BOUNDARY)
         return PARM_BOUNDARY * 2;
       else
         return PARM_BOUNDARY;
     }
 
-  if (GET_MODE_BITSIZE (mode) > PARM_BOUNDARY)
+  if (GET_MODE_BITSIZE (arg.mode) > PARM_BOUNDARY)
     return PARM_BOUNDARY * 2;
   else
     return PARM_BOUNDARY;

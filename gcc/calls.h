@@ -130,6 +130,9 @@ extern bool apply_pass_by_reference_rules (CUMULATIVE_ARGS *,
 					   function_arg_info &);
 extern bool reference_callee_copied (CUMULATIVE_ARGS *,
 				     const function_arg_info &);
+extern void init_cumulative_libcall_args (CUMULATIVE_ARGS *, machine_mode,
+					  rtx, int);
+extern bool parm_named_p (tree, CUMULATIVE_ARGS *);
 extern void maybe_complain_about_tail_call (tree, const char *);
 
 extern rtx rtx_for_static_chain (const_tree, bool);

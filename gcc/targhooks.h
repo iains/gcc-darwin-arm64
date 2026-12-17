@@ -29,12 +29,12 @@ extern bool default_legitimize_address_displacement (rtx *, rtx *,
 extern bool default_const_not_ok_for_debug_p (rtx);
 
 extern int default_unspec_may_trap_p (const_rtx, unsigned);
-extern machine_mode default_promote_function_mode (const_tree, machine_mode,
-							int *, const_tree, int);
+extern machine_mode default_promote_function_mode
+  (cumulative_args_t, const function_arg_info &, int *, const_tree, int);
 extern machine_mode default_promote_function_mode_always_promote
-			(const_tree, machine_mode, int *, const_tree, int);
+  (cumulative_args_t, const function_arg_info &, int *, const_tree, int);
 extern machine_mode default_promote_function_mode_sign_extend
-  (const_tree, machine_mode, int *, const_tree, int);
+  (cumulative_args_t, const function_arg_info &, int *, const_tree, int);
 
 extern machine_mode default_cc_modes_compatible (machine_mode,
 						      machine_mode);
@@ -159,10 +159,9 @@ extern pad_direction default_function_arg_padding (machine_mode, const_tree);
 extern rtx default_function_arg (cumulative_args_t, const function_arg_info &);
 extern rtx default_function_incoming_arg (cumulative_args_t,
 					  const function_arg_info &);
-extern unsigned int default_function_arg_boundary (machine_mode,
-						   const_tree);
-extern unsigned int default_function_arg_round_boundary (machine_mode,
-							 const_tree);
+extern unsigned int default_function_arg_boundary (const function_arg_info &);
+extern unsigned int default_function_arg_round_boundary
+  (const function_arg_info &);
 extern bool hook_bool_const_rtx_commutative_p (const_rtx, int);
 extern rtx default_function_value (const_tree, const_tree, bool);
 extern HARD_REG_SET default_zero_call_used_regs (HARD_REG_SET);

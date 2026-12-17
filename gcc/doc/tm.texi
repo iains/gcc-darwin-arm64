@@ -1088,12 +1088,18 @@ Return machine mode for a C floating point type which is indicated by
  and @code{DFmode} for @code{TI_DOUBLE_TYPE} or @code{TI_LONG_DOUBLE_TYPE}.
 @end deftypefn
 
-@deftypefn {Target Hook} machine_mode TARGET_PROMOTE_FUNCTION_MODE (const_tree @var{type}, machine_mode @var{mode}, int *@var{punsignedp}, const_tree @var{funtype}, int @var{for_return})
+@deftypefn {Target Hook} machine_mode TARGET_PROMOTE_FUNCTION_MODE (cumulative_args_t @var{ca}, const function_arg_info @var{&arg}, int *@var{punsignedp}, const_tree @var{funtype}, int @var{for_return})
 Like @code{PROMOTE_MODE}, but it is applied to outgoing function arguments or
 function return values.  The target hook should return the new mode
 and possibly change @code{*@var{punsignedp}} if the promotion should
 change signedness.  This function is called only for scalar @emph{or
 pointer} types.
+
+@var{arg} is the argument or return value, with its unpromoted type and
+mode.  @var{ca} describes the arguments laid out so far, so that the
+promotion can depend on where the argument is passed (for example, in a
+register or on the stack).  It is null when @var{for_return} is nonzero,
+and for an incoming argument that is known to be passed in a register.
 
 @var{for_return} allows to distinguish the promotion of arguments and
 return values.  If it is @code{1}, a return value is being promoted and
@@ -1103,7 +1109,7 @@ which an incoming parameter is copied, or the outgoing result is computed;
 then the hook should return the same mode as @code{promote_mode}, though
 the signedness may be different.
 
-@var{type} can be NULL when promoting function arguments of libcalls.
+@code{@var{arg}.type} is null for the arguments of libcalls.
 
 The default is to not promote arguments and return values.  You can
 also define the hook to @code{default_promote_function_mode_always_promote}
@@ -4547,13 +4553,14 @@ a three byte aggregate may be passed in the high part of a register if so
 required.
 @end defmac
 
-@deftypefn {Target Hook} {unsigned int} TARGET_FUNCTION_ARG_BOUNDARY (machine_mode @var{mode}, const_tree @var{type})
-This hook returns the alignment boundary, in bits, of an argument
-with the specified mode and type.  The default hook returns
-@code{PARM_BOUNDARY} for all arguments.
+@deftypefn {Target Hook} {unsigned int} TARGET_FUNCTION_ARG_BOUNDARY (const function_arg_info @var{&arg})
+This hook returns the alignment boundary, in bits, of argument @var{arg}.
+An argument of a variadic function that is handled by @code{va_arg} is
+described as unnamed.  The default hook returns @code{PARM_BOUNDARY} for
+all arguments.
 @end deftypefn
 
-@deftypefn {Target Hook} {unsigned int} TARGET_FUNCTION_ARG_ROUND_BOUNDARY (machine_mode @var{mode}, const_tree @var{type})
+@deftypefn {Target Hook} {unsigned int} TARGET_FUNCTION_ARG_ROUND_BOUNDARY (const function_arg_info @var{&arg})
 Normally, the size of an argument is rounded up to @code{PARM_BOUNDARY},
 which is the default value for this hook.  You can define this hook to
 return a different value if an argument size must be rounded to a larger

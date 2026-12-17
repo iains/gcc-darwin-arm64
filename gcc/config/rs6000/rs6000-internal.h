@@ -145,8 +145,8 @@ extern void rs6000_invalid_builtin (rs6000_gen_builtins fncode);
 extern void rs6000_va_start (tree valist, rtx nextarg);
 extern tree rs6000_gimplify_va_arg (tree valist, tree type, gimple_seq *pre_p,
 				    gimple_seq *post_p);
-extern machine_mode rs6000_promote_function_mode (const_tree type ATTRIBUTE_UNUSED,
-						  machine_mode mode,
+extern machine_mode rs6000_promote_function_mode (cumulative_args_t,
+						  const function_arg_info &,
 						  int *punsignedp ATTRIBUTE_UNUSED,
 						  const_tree, int);
 extern bool rs6000_return_in_memory (const_tree type,
@@ -156,8 +156,7 @@ extern bool rs6000_pass_by_reference (cumulative_args_t,
 				      const function_arg_info &);
 extern void setup_incoming_varargs (cumulative_args_t,
 				    const function_arg_info &, int *, int);
-extern unsigned int rs6000_function_arg_boundary (machine_mode mode,
-						  const_tree type);
+extern unsigned int rs6000_function_arg_boundary (const function_arg_info &);
 extern bool rs6000_must_pass_in_stack (const function_arg_info &);
 extern int rs6000_arg_partial_bytes (cumulative_args_t,
 				     const function_arg_info &);

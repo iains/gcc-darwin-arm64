@@ -151,9 +151,9 @@ static int optimal_immediate_sequence_1 (enum rtx_code code,
 					 int i);
 static int arm_get_strip_length (int);
 static bool arm_function_ok_for_sibcall (tree, tree);
-static machine_mode arm_promote_function_mode (const_tree,
-						    machine_mode, int *,
-						    const_tree, int);
+static machine_mode arm_promote_function_mode (cumulative_args_t,
+					       const function_arg_info &,
+					       int *, const_tree, int);
 static bool arm_return_in_memory (const_tree, const_tree);
 static rtx arm_function_value (const_tree, const_tree, bool);
 static rtx arm_libcall_value_1 (machine_mode);
@@ -183,7 +183,7 @@ static rtx arm_function_arg (cumulative_args_t, const function_arg_info &);
 static void arm_function_arg_advance (cumulative_args_t,
 				      const function_arg_info &);
 static pad_direction arm_function_arg_padding (machine_mode, const_tree);
-static unsigned int arm_function_arg_boundary (machine_mode, const_tree);
+static unsigned int arm_function_arg_boundary (const function_arg_info &);
 static rtx aapcs_allocate_return_reg (machine_mode, const_tree,
 				      const_tree);
 static rtx aapcs_libcall_value (machine_mode);
@@ -5907,7 +5907,7 @@ arm_function_value(const_tree type, const_tree func,
 
   /* Promote integer types.  */
   if (INTEGRAL_TYPE_P (type))
-    mode = arm_promote_function_mode (type, mode, &unsignedp, func, 1);
+    mode = promote_function_mode (type, mode, &unsignedp, func, 1);
 
   /* Promotes small structs returned in a register to full-word size
      for big-endian AAPCS.  */
@@ -7001,7 +7001,7 @@ aapcs_allocate_return_reg (machine_mode mode, const_tree type,
 
   /* Promote integer types.  */
   if (type && INTEGRAL_TYPE_P (type))
-    mode = arm_promote_function_mode (type, mode, &unsignedp, fntype, 1);
+    mode = promote_function_mode (type, mode, &unsignedp, fntype, 1);
 
   if (pcs_variant != ARM_PCS_AAPCS)
     {
@@ -7333,18 +7333,18 @@ arm_function_arg (cumulative_args_t pcum_v, const function_arg_info &arg)
 }
 
 static unsigned int
-arm_function_arg_boundary (machine_mode mode, const_tree type)
+arm_function_arg_boundary (const function_arg_info &arg)
 {
   if (!ARM_DOUBLEWORD_ALIGN)
     return PARM_BOUNDARY;
 
-  int res = arm_needs_doubleword_align (mode, type);
+  int res = arm_needs_doubleword_align (arg.mode, arg.type);
   if (res < 0 && warn_psabi)
     inform (input_location, "parameter passing for argument of type %qT "
-	    "changed in GCC 7.1", type);
+	    "changed in GCC 7.1", arg.type);
   if (res > 1 && warn_psabi)
     inform (input_location, "parameter passing for argument of type "
-	    "%qT changed in GCC 9.1", type);
+	    "%qT changed in GCC 9.1", arg.type);
 
   return res > 0 ? DOUBLEWORD_ALIGNMENT : PARM_BOUNDARY;
 }
@@ -28503,17 +28503,16 @@ arm_promote_prototypes (const_tree t ATTRIBUTE_UNUSED)
 }
 
 static machine_mode
-arm_promote_function_mode (const_tree type ATTRIBUTE_UNUSED,
-                           machine_mode mode,
-                           int *punsignedp ATTRIBUTE_UNUSED,
-                           const_tree fntype ATTRIBUTE_UNUSED,
-                           int for_return ATTRIBUTE_UNUSED)
+arm_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
+			   int *punsignedp ATTRIBUTE_UNUSED,
+			   const_tree fntype ATTRIBUTE_UNUSED,
+			   int for_return ATTRIBUTE_UNUSED)
 {
-  if (GET_MODE_CLASS (mode) == MODE_INT
-      && GET_MODE_SIZE (mode) < 4)
+  if (GET_MODE_CLASS (arg.mode) == MODE_INT
+      && GET_MODE_SIZE (arg.mode) < 4)
     return SImode;
 
-  return mode;
+  return arg.mode;
 }
 
 

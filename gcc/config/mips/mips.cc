@@ -1184,7 +1184,7 @@ static const struct mips_rtx_cost_data
 static rtx mips_find_pic_call_symbol (rtx_insn *, rtx, bool);
 static int mips_register_move_cost (machine_mode, reg_class_t,
 				    reg_class_t);
-static unsigned int mips_function_arg_boundary (machine_mode, const_tree);
+static unsigned int mips_function_arg_boundary (const function_arg_info &);
 static rtx mips_gen_const_int_vector_shuffle (machine_mode, int);
 
 /* This hash table keeps track of implicit "mips16" and "nomips16" attributes
@@ -6210,7 +6210,8 @@ mips_get_arg_info (struct mips_arg_info *info, const CUMULATIVE_ARGS *cum,
     }
 
   /* See whether the argument has doubleword alignment.  */
-  doubleword_aligned_p = (mips_function_arg_boundary (mode, type)
+  function_arg_info arg (const_cast<tree> (type), mode, named);
+  doubleword_aligned_p = (mips_function_arg_boundary (arg)
 			  > BITS_PER_WORD);
 
   /* Set REG_OFFSET to the register count we're interested in.
@@ -6498,10 +6499,10 @@ mips_function_arg_alignment (machine_mode mode, const_tree type)
    to STACK_BOUNDARY bits if the type requires it.  */
 
 static unsigned int
-mips_function_arg_boundary (machine_mode mode, const_tree type)
+mips_function_arg_boundary (const function_arg_info &arg)
 {
   unsigned int alignment;
-  alignment = mips_function_arg_alignment (mode, type);
+  alignment = mips_function_arg_alignment (arg.mode, arg.type);
 
   if (alignment < PARM_BOUNDARY)
     alignment = PARM_BOUNDARY;
@@ -7221,7 +7222,9 @@ mips_std_gimplify_va_arg_expr (tree valist, tree type, gimple_seq *pre_p,
     type = build_pointer_type (type);
 
   align = PARM_BOUNDARY / BITS_PER_UNIT;
-  boundary = targetm.calls.function_arg_boundary (TYPE_MODE (type), type);
+  boundary
+    = targetm.calls.function_arg_boundary (function_arg_info (type,
+							      /*named=*/false));
 
   /* When we align parameter on stack for caller, if the parameter
      alignment is beyond MAX_SUPPORTED_STACK_ALIGNMENT, it will be
@@ -23244,12 +23247,13 @@ mips_ira_change_pseudo_allocno_class (int regno, reg_class_t allocno_class,
    to a fixed type.  */
 
 static machine_mode
-mips_promote_function_mode (const_tree type ATTRIBUTE_UNUSED,
-                            machine_mode mode,
-                            int *punsignedp ATTRIBUTE_UNUSED,
-                            const_tree fntype ATTRIBUTE_UNUSED,
-                            int for_return ATTRIBUTE_UNUSED)
+mips_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
+			    int *punsignedp ATTRIBUTE_UNUSED,
+			    const_tree fntype ATTRIBUTE_UNUSED,
+			    int for_return ATTRIBUTE_UNUSED)
 {
+  const_tree type = arg.type;
+  machine_mode mode = arg.mode;
   int unsignedp;
 
   if (type != NULL_TREE)

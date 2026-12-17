@@ -291,11 +291,11 @@ static tree sh_build_builtin_va_list (void);
 static void sh_va_start (tree, rtx);
 static tree sh_gimplify_va_arg_expr (tree, tree, gimple_seq *, gimple_seq *);
 static bool sh_promote_prototypes (const_tree);
-static machine_mode sh_promote_function_mode (const_tree type,
-						   machine_mode,
-						   int *punsignedp,
-						   const_tree funtype,
-						   int for_return);
+static machine_mode sh_promote_function_mode (cumulative_args_t,
+					      const function_arg_info &,
+					      int *punsignedp,
+					      const_tree funtype,
+					      int for_return);
 static bool sh_pass_by_reference (cumulative_args_t,
 				  const function_arg_info &);
 static bool sh_callee_copies (cumulative_args_t, const function_arg_info &);
@@ -7890,14 +7890,16 @@ sh_dwarf_register_span (rtx reg)
 }
 
 static machine_mode
-sh_promote_function_mode (const_tree type, machine_mode mode,
-			  int *punsignedp, const_tree funtype,
-			  int for_return)
+sh_promote_function_mode (cumulative_args_t ca, const function_arg_info &arg,
+			  int *punsignedp, const_tree funtype, int for_return)
 {
+  const_tree type = arg.type;
+  machine_mode mode = arg.mode;
+
   if (sh_promote_prototypes (funtype))
     return promote_mode (type, mode, punsignedp);
   else
-    return default_promote_function_mode (type, mode, punsignedp, funtype,
+    return default_promote_function_mode (ca, arg, punsignedp, funtype,
 					  for_return);
 }
 
