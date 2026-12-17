@@ -93,8 +93,9 @@ static char cris_output_insn_is_bound = 0;
    goes in code or in a static initializer.  */
 static int in_code = 0;
 
-static machine_mode cris_promote_function_mode (const_tree, machine_mode,
-						     int *, const_tree, int);
+static machine_mode cris_promote_function_mode (cumulative_args_t,
+						const function_arg_info &,
+						int *, const_tree, int);
 
 static unsigned int cris_atomic_align_for_mode (machine_mode);
 
@@ -3586,18 +3587,16 @@ cris_pass_by_reference (cumulative_args_t, const function_arg_info &arg)
    best code size and speed for gcc, ipps and products in gcc-2.7.2.  */
 
 machine_mode
-cris_promote_function_mode (const_tree type ATTRIBUTE_UNUSED,
-                            machine_mode mode,
-                            int *punsignedp ATTRIBUTE_UNUSED,
-			    const_tree fntype ATTRIBUTE_UNUSED,
-                            int for_return)
+cris_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
+			    int *punsignedp ATTRIBUTE_UNUSED,
+			    const_tree fntype ATTRIBUTE_UNUSED, int for_return)
 {
   /* Defining PROMOTE_FUNCTION_RETURN in gcc-2.7.2 uncovered bug 981110 (even
      when modifying TARGET_FUNCTION_VALUE to return the promoted mode).
      Maybe pointless as of now, but let's keep the old behavior.  */
   if (for_return == 1)
-    return mode;
-  return CRIS_PROMOTED_MODE (mode, *punsignedp, type);
+    return arg.mode;
+  return CRIS_PROMOTED_MODE (arg.mode, *punsignedp, arg.type);
 }
 
 /* Atomic types require alignment to be at least their "natural" size.  */

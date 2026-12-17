@@ -2696,8 +2696,7 @@ assign_parm_find_entry_rtl (struct assign_parm_data_all *all,
 	}
     }
 
-  locate_and_pad_parm (data->arg.mode, data->arg.type, in_regs,
-		       all->reg_parm_stack_space,
+  locate_and_pad_parm (data->arg, in_regs, all->reg_parm_stack_space,
 		       entry_parm ? data->partial : 0, current_function_decl,
 		       &all->stack_args_size, &data->locate);
 
@@ -3765,8 +3764,7 @@ assign_parms (tree fndecl)
       if (SUPPORTS_STACK_ALIGNMENT)
         {
           unsigned int align
-	    = targetm.calls.function_arg_boundary (data.arg.mode,
-						   data.arg.type);
+	    = targetm.calls.function_arg_boundary (data.arg);
 	  align = MINIMUM_ALIGNMENT (data.arg.type, data.arg.mode, align);
 	  if (TYPE_ALIGN (data.nominal_type) > align)
 	    align = MINIMUM_ALIGNMENT (data.nominal_type,
@@ -4076,7 +4074,7 @@ gimplify_parameters (gimple_seq *cleanup)
 }
 
 /* Compute the size and offset from the start of the stacked arguments for a
-   parm passed in mode PASSED_MODE and with type TYPE.
+   parm described by ARG.
 
    INITIAL_OFFSET_PTR points to the current offset into the stacked
    arguments.
@@ -4112,7 +4110,7 @@ gimplify_parameters (gimple_seq *cleanup)
     INITIAL_OFFSET_PTR.  LOCATE->SIZE is always positive.  */
 
 void
-locate_and_pad_parm (machine_mode passed_mode, tree type, int in_regs,
+locate_and_pad_parm (const function_arg_info &arg, int in_regs,
 		     int reg_parm_stack_space, int partial,
 		     tree fndecl ATTRIBUTE_UNUSED,
 		     struct args_size *initial_offset_ptr,
@@ -4147,13 +4145,12 @@ locate_and_pad_parm (machine_mode passed_mode, tree type, int in_regs,
 
   part_size_in_regs = (reg_parm_stack_space == 0 ? partial : 0);
 
-  sizetree = (type
-	      ? arg_size_in_bytes (type)
-	      : size_int (GET_MODE_SIZE (passed_mode)));
-  where_pad = targetm.calls.function_arg_padding (passed_mode, type);
-  boundary = targetm.calls.function_arg_boundary (passed_mode, type);
-  round_boundary = targetm.calls.function_arg_round_boundary (passed_mode,
-							      type);
+  sizetree = (arg.type
+	      ? arg_size_in_bytes (arg.type)
+	      : size_int (GET_MODE_SIZE (arg.mode)));
+  where_pad = targetm.calls.function_arg_padding (arg.mode, arg.type);
+  boundary = targetm.calls.function_arg_boundary (arg);
+  round_boundary = targetm.calls.function_arg_round_boundary (arg);
   locate->where_pad = where_pad;
 
   /* Alignment can't exceed MAX_SUPPORTED_STACK_ALIGNMENT.  */
@@ -4218,7 +4215,7 @@ locate_and_pad_parm (machine_mode passed_mode, tree type, int in_regs,
 	 below.  */
       locate->offset = locate->slot_offset;
       if (where_pad == PAD_DOWNWARD)
-	pad_below (&locate->offset, passed_mode, sizetree);
+	pad_below (&locate->offset, arg.mode, sizetree);
 
     }
   else
@@ -4229,7 +4226,7 @@ locate_and_pad_parm (machine_mode passed_mode, tree type, int in_regs,
       locate->slot_offset = *initial_offset_ptr;
 
 #ifdef PUSH_ROUNDING
-      if (passed_mode != BLKmode)
+      if (arg.mode != BLKmode)
 	sizetree = size_int (PUSH_ROUNDING (TREE_INT_CST_LOW (sizetree)));
 #endif
 
@@ -4237,7 +4234,7 @@ locate_and_pad_parm (machine_mode passed_mode, tree type, int in_regs,
 	 so this must be done before rounding up.  */
       locate->offset = locate->slot_offset;
       if (where_pad == PAD_DOWNWARD)
-	pad_below (&locate->offset, passed_mode, sizetree);
+	pad_below (&locate->offset, arg.mode, sizetree);
 
       if (where_pad != PAD_NONE
 	  && (!tree_fits_uhwi_p (sizetree)
@@ -4250,7 +4247,7 @@ locate_and_pad_parm (machine_mode passed_mode, tree type, int in_regs,
     }
 
   locate->offset.constant
-    += targetm.calls.function_arg_offset (passed_mode, type);
+    += targetm.calls.function_arg_offset (arg.mode, arg.type);
 }
 
 /* Round the stack offset in *OFFSET_PTR up to a multiple of BOUNDARY.

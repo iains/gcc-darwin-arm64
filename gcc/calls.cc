@@ -1590,7 +1590,7 @@ initialize_argument_information (int num_actuals ATTRIBUTE_UNUSED,
       if (args[i].reg == 0 || args[i].partial != 0
 	       || reg_parm_stack_space > 0
 	       || args[i].pass_on_stack)
-	locate_and_pad_parm (arg.mode, type,
+	locate_and_pad_parm (arg,
 #ifdef STACK_PARMS_IN_REG_PARM_AREA
 			     1,
 #else
@@ -4364,7 +4364,7 @@ emit_library_call_value_1 (int retval, rtx orgfun, rtx value,
       argvec[count].reg = targetm.calls.function_arg (args_so_far, ptr_arg);
       gcc_assert (targetm.calls.arg_partial_bytes (args_so_far, ptr_arg) == 0);
 
-      locate_and_pad_parm (Pmode, NULL_TREE,
+      locate_and_pad_parm (ptr_arg,
 #ifdef STACK_PARMS_IN_REG_PARM_AREA
 			   1,
 #else
@@ -4455,7 +4455,7 @@ emit_library_call_value_1 (int retval, rtx orgfun, rtx value,
 	  || argvec[count].partial != 0
 	  || reg_parm_stack_space > 0)
 	{
-	  locate_and_pad_parm (arg.mode, NULL_TREE,
+	  locate_and_pad_parm (arg,
 #ifdef STACK_PARMS_IN_REG_PARM_AREA
 			       1,
 #else

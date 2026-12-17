@@ -762,12 +762,12 @@ msp430_function_arg_advance (cumulative_args_t cap,
 #define TARGET_FUNCTION_ARG_BOUNDARY msp430_function_arg_boundary
 
 static unsigned int
-msp430_function_arg_boundary (machine_mode mode, const_tree type)
+msp430_function_arg_boundary (const function_arg_info &arg)
 {
-  if (mode == BLKmode
-      && int_size_in_bytes (type) > 1)
+  if (arg.mode == BLKmode
+      && int_size_in_bytes (arg.type) > 1)
     return 16;
-  if (GET_MODE_BITSIZE (mode) > 8)
+  if (GET_MODE_BITSIZE (arg.mode) > 8)
     return 16;
   return 8;
 }
@@ -829,7 +829,9 @@ msp430_gimplify_va_arg_expr (tree valist, tree type, gimple_seq *pre_p,
     type = build_pointer_type (type);
 
   align = PARM_BOUNDARY / BITS_PER_UNIT;
-  boundary = targetm.calls.function_arg_boundary (TYPE_MODE (type), type);
+  boundary
+    = targetm.calls.function_arg_boundary (function_arg_info (type,
+							      /*named=*/false));
 
   /* When we align parameter on stack for caller, if the parameter
      alignment is beyond MAX_SUPPORTED_STACK_ALIGNMENT, it will be

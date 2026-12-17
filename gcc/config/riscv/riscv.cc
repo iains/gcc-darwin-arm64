@@ -6875,8 +6875,10 @@ riscv_expand_conditional_move (rtx dest, rtx op, rtx cons, rtx alt)
    to PREFERRED_STACK_BOUNDARY bits if the type requires it.  */
 
 static unsigned int
-riscv_function_arg_boundary (machine_mode mode, const_tree type)
+riscv_function_arg_boundary (const function_arg_info &arg)
 {
+  const_tree type = arg.type;
+  machine_mode mode = arg.mode;
   unsigned int alignment;
 
   /* Use natural alignment if the type is not aggregate data.  */
@@ -7768,7 +7770,8 @@ riscv_get_arg_info (struct riscv_arg_info *info, const CUMULATIVE_ARGS *cum,
   unsigned num_bytes, num_words;
   unsigned fpr_base = return_p ? FP_RETURN : FP_ARG_FIRST;
   unsigned gpr_base = return_p ? GP_RETURN : GP_ARG_FIRST;
-  unsigned alignment = riscv_function_arg_boundary (mode, type);
+  function_arg_info arg (const_cast<tree> (type), mode, named);
+  unsigned alignment = riscv_function_arg_boundary (arg);
 
   memset (info, 0, sizeof (*info));
   info->gpr_offset = cum->num_gprs;
@@ -13741,12 +13744,13 @@ riscv_constant_alignment (const_tree exp, HOST_WIDE_INT align)
    it to a fixed type.  */
 
 static machine_mode
-riscv_promote_function_mode (const_tree type ATTRIBUTE_UNUSED,
-			     machine_mode mode,
+riscv_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
 			     int *punsignedp ATTRIBUTE_UNUSED,
 			     const_tree fntype ATTRIBUTE_UNUSED,
 			     int for_return ATTRIBUTE_UNUSED)
 {
+  const_tree type = arg.type;
+  machine_mode mode = arg.mode;
   int unsignedp;
 
   if (type != NULL_TREE)

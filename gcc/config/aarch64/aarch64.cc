@@ -8907,12 +8907,12 @@ aarch64_function_arg_regno_p (unsigned regno)
    8 bytes.  */
 
 static unsigned int
-aarch64_function_arg_boundary (machine_mode mode, const_tree type)
+aarch64_function_arg_boundary (const function_arg_info &arg)
 {
   unsigned int abi_break_gcc_9;
   unsigned int abi_break_gcc_13;
   unsigned int abi_break_gcc_14;
-  unsigned int alignment = aarch64_function_arg_alignment (mode, type,
+  unsigned int alignment = aarch64_function_arg_alignment (arg.mode, arg.type,
 							   &abi_break_gcc_9,
 							   &abi_break_gcc_13,
 							   &abi_break_gcc_14);

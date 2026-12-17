@@ -1728,12 +1728,12 @@ rl78_function_value (const_tree ret_type,
 #define TARGET_PROMOTE_FUNCTION_MODE rl78_promote_function_mode
 
 static machine_mode
-rl78_promote_function_mode (const_tree type ATTRIBUTE_UNUSED,
-			    machine_mode mode,
+rl78_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
 			    int *punsignedp ATTRIBUTE_UNUSED,
-			    const_tree funtype ATTRIBUTE_UNUSED, int for_return ATTRIBUTE_UNUSED)
+			    const_tree funtype ATTRIBUTE_UNUSED,
+			    int for_return ATTRIBUTE_UNUSED)
 {
-  return mode;
+  return arg.mode;
 }
 
 #undef  TARGET_FUNCTION_ARG
@@ -1765,8 +1765,7 @@ rl78_function_arg_advance (cumulative_args_t cum_v,
 #define	TARGET_FUNCTION_ARG_BOUNDARY rl78_function_arg_boundary
 
 static unsigned int
-rl78_function_arg_boundary (machine_mode mode ATTRIBUTE_UNUSED,
-			    const_tree type ATTRIBUTE_UNUSED)
+rl78_function_arg_boundary (const function_arg_info &)
 {
   return 16;
 }

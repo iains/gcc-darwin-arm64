@@ -4987,6 +4987,13 @@ and possibly change @code{*@var{punsignedp}} if the promotion should\n\
 change signedness.  This function is called only for scalar @emph{or\n\
 pointer} types.\n\
 \n\
+@var{arg} is the argument or return value, with its unpromoted type and\n\
+mode.  @var{ca} describes the arguments laid out so far, so that the\n\
+promotion can depend on where the argument is passed (for example, in a\n\
+register or on the stack).  It is null when @var{for_return} is nonzero,\n\
+and where that information is not available; an argument can then be\n\
+assumed to be passed in a register.\n\
+\n\
 @var{for_return} allows to distinguish the promotion of arguments and\n\
 return values.  If it is @code{1}, a return value is being promoted and\n\
 @code{TARGET_FUNCTION_VALUE} must perform the same promotions done here.\n\
@@ -4995,13 +5002,13 @@ which an incoming parameter is copied, or the outgoing result is computed;\n\
 then the hook should return the same mode as @code{promote_mode}, though\n\
 the signedness may be different.\n\
 \n\
-@var{type} can be NULL when promoting function arguments of libcalls.\n\
+@code{@var{arg}.type} is null for the arguments of libcalls.\n\
 \n\
 The default is to not promote arguments and return values.  You can\n\
 also define the hook to @code{default_promote_function_mode_always_promote}\n\
 if you would like to apply the same rules given by @code{PROMOTE_MODE}.",
- machine_mode, (const_tree type, machine_mode mode, int *punsignedp,
-		     const_tree funtype, int for_return),
+ machine_mode, (cumulative_args_t ca, const function_arg_info &arg,
+		int *punsignedp, const_tree funtype, int for_return),
  default_promote_function_mode)
 
 DEFHOOK
@@ -5461,10 +5468,11 @@ If @code{TARGET_FUNCTION_INCOMING_ARG} is not defined,\n\
 
 DEFHOOK
 (function_arg_boundary,
- "This hook returns the alignment boundary, in bits, of an argument\n\
-with the specified mode and type.  The default hook returns\n\
-@code{PARM_BOUNDARY} for all arguments.",
- unsigned int, (machine_mode mode, const_tree type),
+ "This hook returns the alignment boundary, in bits, of argument @var{arg}.\n\
+An argument of a variadic function that is handled by @code{va_arg} is\n\
+described as unnamed.  The default hook returns @code{PARM_BOUNDARY} for\n\
+all arguments.",
+ unsigned int, (const function_arg_info &arg),
  default_function_arg_boundary)
 
 DEFHOOK
@@ -5473,7 +5481,7 @@ DEFHOOK
 which is the default value for this hook.  You can define this hook to\n\
 return a different value if an argument size must be rounded to a larger\n\
 value.",
- unsigned int, (machine_mode mode, const_tree type),
+ unsigned int, (const function_arg_info &arg),
  default_function_arg_round_boundary)
 
 /* Return the diagnostic message string if function without a prototype

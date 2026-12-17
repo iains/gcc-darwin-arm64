@@ -37,6 +37,7 @@ along with GCC; see the file COPYING3.  If not see
 #include "langhooks.h"
 #include "except.h"
 #include "dojump.h"
+#include "calls.h"
 #include "explow.h"
 #include "expr.h"
 #include "stringpool.h"
@@ -849,12 +850,15 @@ machine_mode
 promote_function_mode (const_tree type, machine_mode mode, int *punsignedp,
 		       const_tree funtype, int for_return)
 {
+  /* There are no cumulative args here.  */
+  cumulative_args_t ca = pack_cumulative_args (NULL);
+  function_arg_info arg (const_cast<tree> (type), mode, /*named=*/true);
+
   /* Called without a type node for a libcall.  */
   if (type == NULL_TREE)
     {
       if (INTEGRAL_MODE_P (mode))
-	return targetm.calls.promote_function_mode (NULL_TREE, mode,
-						    punsignedp, funtype,
+	return targetm.calls.promote_function_mode (ca, arg, punsignedp, funtype,
 						    for_return);
       else
 	return mode;
@@ -878,7 +882,7 @@ promote_function_mode (const_tree type, machine_mode mode, int *punsignedp,
     case INTEGER_TYPE:   case ENUMERAL_TYPE:   case BOOLEAN_TYPE:
     case REAL_TYPE:      case OFFSET_TYPE:     case FIXED_POINT_TYPE:
     case POINTER_TYPE:   case REFERENCE_TYPE:  case BITINT_TYPE:
-      return targetm.calls.promote_function_mode (type, mode, punsignedp, funtype,
+      return targetm.calls.promote_function_mode (ca, arg, punsignedp, funtype,
 						  for_return);
 
     default:
