@@ -388,8 +388,7 @@ static rtx frv_function_incoming_arg (cumulative_args_t,
 				      const function_arg_info &);
 static void frv_function_arg_advance (cumulative_args_t,
 				      const function_arg_info &);
-static unsigned int frv_function_arg_boundary	(machine_mode,
-						 const_tree);
+static unsigned int frv_function_arg_boundary (const function_arg_info &);
 static void frv_output_dwarf_dtprel		(FILE *, int, rtx)
   ATTRIBUTE_UNUSED;
 static reg_class_t frv_secondary_reload		(bool, rtx, reg_class_t,
@@ -3077,8 +3076,7 @@ frv_must_pass_in_stack (const function_arg_info &arg)
    `PARM_BOUNDARY' is used for all arguments.  */
 
 static unsigned int
-frv_function_arg_boundary (machine_mode mode ATTRIBUTE_UNUSED,
-                           const_tree type ATTRIBUTE_UNUSED)
+frv_function_arg_boundary (const function_arg_info &)
 {
   return BITS_PER_WORD;
 }

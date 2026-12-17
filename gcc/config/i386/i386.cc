@@ -456,8 +456,7 @@ static bool ext_80387_constants_init;
 
 static rtx ix86_function_value (const_tree, const_tree, bool);
 static bool ix86_function_value_regno_p (const unsigned int);
-static unsigned int ix86_function_arg_boundary (machine_mode,
-						const_tree);
+static unsigned int ix86_function_arg_boundary (const function_arg_info &);
 static rtx ix86_static_chain (const_tree, bool);
 static int ix86_function_regparm (const_tree, const_tree);
 static void ix86_compute_frame_layout (void);
@@ -3635,7 +3634,8 @@ function_arg_advance_64 (CUMULATIVE_ARGS *cum, machine_mode mode,
       if (type && TYPE_EMPTY_P (type))
 	return 0;
 
-      int align = ix86_function_arg_boundary (mode, type) / BITS_PER_WORD;
+      function_arg_info arg (const_cast<tree> (type), mode, /*named=*/true);
+      int align = ix86_function_arg_boundary (arg) / BITS_PER_WORD;
       cum->words = ROUND_UP (cum->words, align);
       cum->words += words;
       return 0;
@@ -4207,8 +4207,10 @@ ix86_contains_aligned_value_p (const_tree type)
    specified mode and type.  */
 
 static unsigned int
-ix86_function_arg_boundary (machine_mode mode, const_tree type)
+ix86_function_arg_boundary (const function_arg_info &arg)
 {
+  const_tree type = arg.type;
+  machine_mode mode = arg.mode;
   unsigned int align;
   if (type)
     {
@@ -4817,18 +4819,17 @@ ix86_function_value (const_tree valtype, const_tree fntype_or_decl, bool)
    word_mode for normal functions.  */
 
 static machine_mode
-ix86_promote_function_mode (const_tree type, machine_mode mode,
-			    int *punsignedp, const_tree fntype,
-			    int for_return)
+ix86_promote_function_mode (cumulative_args_t ca, const function_arg_info &arg,
+			    int *punsignedp, const_tree fntype, int for_return)
 {
   if (cfun->machine->func_type == TYPE_NORMAL
-      && type != NULL_TREE
-      && POINTER_TYPE_P (type))
+      && arg.type != NULL_TREE
+      && POINTER_TYPE_P (arg.type))
     {
       *punsignedp = POINTERS_EXTEND_UNSIGNED;
       return word_mode;
     }
-  return default_promote_function_mode (type, mode, punsignedp, fntype,
+  return default_promote_function_mode (ca, arg, punsignedp, fntype,
 					for_return);
 }
 
@@ -5623,7 +5624,9 @@ ix86_gimplify_va_arg (tree valist, tree type, gimple_seq *pre_p,
      alignment is beyond MAX_SUPPORTED_STACK_ALIGNMENT, it will be
      aligned at MAX_SUPPORTED_STACK_ALIGNMENT.  We will match callee
      here with caller.  */
-  arg_boundary = ix86_function_arg_boundary (VOIDmode, type);
+  arg_boundary
+    = ix86_function_arg_boundary (function_arg_info (type, VOIDmode,
+						     /*named=*/false));
   if ((unsigned int) arg_boundary > MAX_SUPPORTED_STACK_ALIGNMENT)
     arg_boundary = MAX_SUPPORTED_STACK_ALIGNMENT;
 

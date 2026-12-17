@@ -194,7 +194,8 @@ m68k_excess_precision (enum excess_precision_type);
 static unsigned int m68k_hard_regno_nregs (unsigned int, machine_mode);
 static bool m68k_hard_regno_mode_ok (unsigned int, machine_mode);
 static bool m68k_modes_tieable_p (machine_mode, machine_mode);
-static machine_mode m68k_promote_function_mode (const_tree, machine_mode,
+static machine_mode m68k_promote_function_mode (cumulative_args_t,
+						const function_arg_info &,
 						int *, const_tree, int);
 static void m68k_asm_final_postscan_insn (FILE *, rtx_insn *insn, rtx [], int);
 static HARD_REG_SET m68k_zero_call_used_regs (HARD_REG_SET);
@@ -7195,11 +7196,13 @@ m68k_push_rounding (poly_int64 bytes)
 /* Implement TARGET_PROMOTE_FUNCTION_MODE.  */
 
 static machine_mode
-m68k_promote_function_mode (const_tree type, machine_mode mode,
-                            int *punsignedp ATTRIBUTE_UNUSED,
-                            const_tree fntype ATTRIBUTE_UNUSED,
-                            int for_return)
+m68k_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
+			    int *punsignedp ATTRIBUTE_UNUSED,
+			    const_tree fntype ATTRIBUTE_UNUSED, int for_return)
 {
+  const_tree type = arg.type;
+  machine_mode mode = arg.mode;
+
   /* Promote libcall arguments narrower than int to match the normal C
      ABI (for which promotions are handled via
      TARGET_PROMOTE_PROTOTYPES).  */

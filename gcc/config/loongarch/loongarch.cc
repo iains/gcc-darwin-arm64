@@ -271,8 +271,10 @@ loongarch_fp_conditions[16]= {LARCH_FP_CONDITIONS (STRINGIFY)};
    to PREFERRED_STACK_BOUNDARY bits if the type requires it.  */
 
 static unsigned int
-loongarch_function_arg_boundary (machine_mode mode, const_tree type)
+loongarch_function_arg_boundary (const function_arg_info &arg)
 {
+  const_tree type = arg.type;
+  machine_mode mode = arg.mode;
   unsigned int alignment;
 
   /* Use natural alignment if the type is not aggregate data.  */
@@ -525,7 +527,8 @@ loongarch_get_arg_info (struct loongarch_arg_info *info,
   unsigned num_bytes, num_words;
   unsigned fpr_base = return_p ? FP_RETURN : FP_ARG_FIRST;
   unsigned gpr_base = return_p ? GP_RETURN : GP_ARG_FIRST;
-  unsigned alignment = loongarch_function_arg_boundary (mode, type);
+  function_arg_info arg (const_cast<tree> (type), mode, named);
+  unsigned alignment = loongarch_function_arg_boundary (arg);
 
   memset (info, 0, sizeof (*info));
   info->gpr_offset = cum->num_gprs;
@@ -11303,12 +11306,13 @@ loongarch_expand_vec_cmp (rtx operands[])
    to a fixed type.  */
 
 static machine_mode
-loongarch_promote_function_mode (const_tree type,
-				 machine_mode mode,
-				 int *punsignedp,
+loongarch_promote_function_mode (cumulative_args_t,
+				 const function_arg_info &arg, int *punsignedp,
 				 const_tree fntype ATTRIBUTE_UNUSED,
 				 int for_return ATTRIBUTE_UNUSED)
 {
+  const_tree type = arg.type;
+  machine_mode mode = arg.mode;
   int unsignedp;
 
   if (type != NULL_TREE)

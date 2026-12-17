@@ -3220,15 +3220,15 @@ gcn_return_in_memory (const_tree type, const_tree ARG_UNUSED (fntype))
    Return the mode to use for outgoing function arguments.  */
 
 machine_mode
-gcn_promote_function_mode (const_tree ARG_UNUSED (type), machine_mode mode,
+gcn_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
 			   int *ARG_UNUSED (punsignedp),
 			   const_tree ARG_UNUSED (funtype),
 			   int ARG_UNUSED (for_return))
 {
-  if (GET_MODE_CLASS (mode) == MODE_INT && GET_MODE_SIZE (mode) < 4)
+  if (GET_MODE_CLASS (arg.mode) == MODE_INT && GET_MODE_SIZE (arg.mode) < 4)
     return SImode;
 
-  return mode;
+  return arg.mode;
 }
 
 /* Implement TARGET_GIMPLIFY_VA_ARG_EXPR.

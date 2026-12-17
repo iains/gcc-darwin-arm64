@@ -40,6 +40,7 @@ along with GCC; see the file COPYING3.  If not see
 #include "stor-layout.h"
 #include "except.h"
 #include "dojump.h"
+#include "calls.h"
 #include "explow.h"
 #include "expr.h"
 #include "optabs-tree.h"
@@ -6348,7 +6349,7 @@ expand_fix (rtx to, rtx from, int unsignedp)
    there are no tree types defined for libcalls.  */
 
 static rtx
-prepare_libcall_arg (rtx arg, int uintp)
+prepare_libcall_arg (rtx arg, int uintp, rtx libfunc, machine_mode outmode)
 {
   scalar_int_mode mode;
   machine_mode arg_mode;
@@ -6359,9 +6360,14 @@ prepare_libcall_arg (rtx arg, int uintp)
 	  emit_library_call_value we don't know if we should do a signed or
 	  unsigned promotion.  */
 
+      /* ARG is the only argument of LIBFUNC, so the cumulative args are
+	 those at the start of the call.  */
+      CUMULATIVE_ARGS args_so_far_v;
+      init_cumulative_libcall_args (&args_so_far_v, outmode, libfunc, 1);
+      function_arg_info libcall_arg (mode, /*named=*/true);
       int unsigned_p = 0;
-      arg_mode = promote_function_mode (NULL_TREE, mode,
-					&unsigned_p, NULL_TREE, 0);
+      arg_mode = promote_function_mode (pack_cumulative_args (&args_so_far_v),
+					libcall_arg, NULL_TREE, &unsigned_p);
       if (arg_mode != mode)
 	return convert_to_mode (arg_mode, arg, uintp);
     }
@@ -6410,7 +6416,7 @@ expand_fixed_convert (rtx to, rtx from, int uintp, int satp)
   libfunc = convert_optab_libfunc (tab, to_mode, from_mode);
   gcc_assert (libfunc);
 
-  from = prepare_libcall_arg (from, uintp);
+  from = prepare_libcall_arg (from, uintp, libfunc, to_mode);
   from_mode = GET_MODE (from);
 
   start_sequence ();

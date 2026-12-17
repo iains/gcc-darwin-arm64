@@ -173,7 +173,7 @@ static void pa_function_arg_advance (cumulative_args_t,
 				     const function_arg_info &);
 static rtx pa_function_arg (cumulative_args_t, const function_arg_info &);
 static pad_direction pa_function_arg_padding (machine_mode, const_tree);
-static unsigned int pa_function_arg_boundary (machine_mode, const_tree);
+static unsigned int pa_function_arg_boundary (const function_arg_info &);
 static struct machine_function * pa_init_machine_status (void);
 static reg_class_t pa_secondary_reload (bool, rtx, reg_class_t,
 					machine_mode,
@@ -181,9 +181,9 @@ static reg_class_t pa_secondary_reload (bool, rtx, reg_class_t,
 static bool pa_secondary_memory_needed (machine_mode,
 					reg_class_t, reg_class_t);
 static void pa_extra_live_on_entry (bitmap);
-static machine_mode pa_promote_function_mode (const_tree,
-						   machine_mode, int *,
-						   const_tree, int);
+static machine_mode pa_promote_function_mode (cumulative_args_t,
+					      const function_arg_info &, int *,
+					      const_tree, int);
 
 static void pa_asm_trampoline_template (FILE *);
 static void pa_trampoline_init (rtx, tree, rtx);
@@ -9966,15 +9966,13 @@ pa_insn_refs_are_delayed (rtx_insn *insn)
 /* Promote the return value, but not the arguments.  */
 
 static machine_mode
-pa_promote_function_mode (const_tree type ATTRIBUTE_UNUSED,
-                          machine_mode mode,
-                          int *punsignedp ATTRIBUTE_UNUSED,
-                          const_tree fntype ATTRIBUTE_UNUSED,
-                          int for_return)
+pa_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
+			  int *punsignedp ATTRIBUTE_UNUSED,
+			  const_tree fntype ATTRIBUTE_UNUSED, int for_return)
 {
   if (for_return == 0)
-    return mode;
-  return promote_mode (type, mode, punsignedp);
+    return arg.mode;
+  return promote_mode (arg.type, arg.mode, punsignedp);
 }
 
 /* On the HP-PA the value is found in register(s) 28(-29), unless
@@ -10302,13 +10300,13 @@ pa_function_arg (cumulative_args_t cum_v, const function_arg_info &arg)
 /* Arguments larger than one word are double word aligned.  */
 
 static unsigned int
-pa_function_arg_boundary (machine_mode mode, const_tree type)
+pa_function_arg_boundary (const function_arg_info &arg)
 {
-  bool singleword = (type
-		     ? (integer_zerop (TYPE_SIZE (type))
-			|| !TREE_CONSTANT (TYPE_SIZE (type))
-			|| int_size_in_bytes (type) <= UNITS_PER_WORD)
-		     : GET_MODE_SIZE (mode) <= UNITS_PER_WORD);
+  bool singleword = (arg.type
+		     ? (integer_zerop (TYPE_SIZE (arg.type))
+			|| !TREE_CONSTANT (TYPE_SIZE (arg.type))
+			|| int_size_in_bytes (arg.type) <= UNITS_PER_WORD)
+		     : GET_MODE_SIZE (arg.mode) <= UNITS_PER_WORD);
 
   return singleword ? PARM_BOUNDARY : MAX_PARM_BOUNDARY;
 }

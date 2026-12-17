@@ -81,6 +81,7 @@ along with GCC; see the file COPYING3.  If not see
 #include "cfgrtl.h"
 #include "cfgcleanup.h"
 /* Include expr.h after insn-config.h so we get HAVE_conditional_move.  */
+#include "calls.h"
 #include "explow.h"
 #include "insn-attr.h"
 #include "rtlhooks-def.h"
@@ -1538,9 +1539,15 @@ setup_incoming_promotions (rtx_insn *first)
       uns3 = TYPE_UNSIGNED (DECL_ARG_TYPE (arg));
 
       /* The mode and signedness of the argument as it is actually passed,
-         see assign_parm_setup_reg in function.cc.  */
-      mode3 = promote_function_mode (TREE_TYPE (arg), mode1, &uns3,
-				     TREE_TYPE (cfun->decl), 0);
+	 see assign_parm_setup_reg in function.cc.  The argument is in a
+	 register (see above), so the promotion needs no cumulative args.
+	 Its namedness is decided as assign_parms did; crtl->args.info, the
+	 state after the last parameter, is enough for that, since only
+	 TARGET_STRICT_ARGUMENT_NAMING looks at it.  */
+      function_arg_info arg_info (TREE_TYPE (arg), mode1,
+				  parm_named_p (arg, &crtl->args.info));
+      mode3 = promote_function_mode (pack_cumulative_args (NULL), arg_info,
+				     TREE_TYPE (cfun->decl), &uns3);
 
       /* The mode of the register in which the argument is being passed.  */
       mode4 = GET_MODE (reg);

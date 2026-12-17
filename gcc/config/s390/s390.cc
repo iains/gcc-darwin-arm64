@@ -13492,24 +13492,23 @@ s390_return_in_memory (const_tree type, const_tree fundecl ATTRIBUTE_UNUSED)
 /* Function arguments and return values are promoted to word size.  */
 
 static machine_mode
-s390_promote_function_mode (const_tree type ATTRIBUTE_UNUSED,
-			    machine_mode mode,
+s390_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
 			    int *punsignedp ATTRIBUTE_UNUSED,
 			    const_tree fntype ATTRIBUTE_UNUSED,
 			    int for_return ATTRIBUTE_UNUSED)
 {
-  if (INTEGRAL_MODE_P (mode)
-      && GET_MODE_SIZE (mode) < UNITS_PER_WORD)
+  if (INTEGRAL_MODE_P (arg.mode)
+      && GET_MODE_SIZE (arg.mode) < UNITS_PER_WORD)
     {
 /* This is defined for TPF.  */
 #ifdef POINTERS_EXTEND_UNSIGNED
-      if (type != NULL_TREE && POINTER_TYPE_P (type))
+      if (arg.type != NULL_TREE && POINTER_TYPE_P (arg.type))
 	*punsignedp = POINTERS_EXTEND_UNSIGNED;
 #endif
       return Pmode;
     }
 
-  return mode;
+  return arg.mode;
 }
 
 /* Emit a diagnostic for the GCC 17.1 psABI fix for return type

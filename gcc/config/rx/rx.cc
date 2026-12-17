@@ -1148,8 +1148,7 @@ rx_function_arg_advance (cumulative_args_t cum,
 }
 
 static unsigned int
-rx_function_arg_boundary (machine_mode mode ATTRIBUTE_UNUSED,
-			  const_tree type ATTRIBUTE_UNUSED)
+rx_function_arg_boundary (const function_arg_info &arg)
 {
   /* Older versions of the RX backend aligned all on-stack arguments
      to 32-bits.  The RX C ABI however says that they should be
@@ -1157,11 +1156,11 @@ rx_function_arg_boundary (machine_mode mode ATTRIBUTE_UNUSED,
   if (TARGET_GCC_ABI)
     return STACK_BOUNDARY;
 
-  if (type)
+  if (arg.type)
     {
-      if (DECL_P (type))
-	return DECL_ALIGN (type);
-      return TYPE_ALIGN (type);
+      if (DECL_P (arg.type))
+	return DECL_ALIGN (arg.type);
+      return TYPE_ALIGN (arg.type);
     }
 
   return PARM_BOUNDARY;
@@ -1194,19 +1193,17 @@ rx_function_value (const_tree ret_type,
    regard to function returns as does TARGET_FUNCTION_VALUE.  */
 
 static machine_mode
-rx_promote_function_mode (const_tree type ATTRIBUTE_UNUSED,
-			  machine_mode mode,
+rx_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
 			  int * punsignedp ATTRIBUTE_UNUSED,
-			  const_tree funtype ATTRIBUTE_UNUSED,
-			  int for_return)
+			  const_tree funtype ATTRIBUTE_UNUSED, int for_return)
 {
   if (for_return != 1
-      || GET_MODE_SIZE (mode) >= 4
-      || COMPLEX_MODE_P (mode)
-      || VECTOR_MODE_P (mode)
-      || VECTOR_TYPE_P (type)
-      || GET_MODE_SIZE (mode) < 1)
-    return mode;
+      || GET_MODE_SIZE (arg.mode) >= 4
+      || COMPLEX_MODE_P (arg.mode)
+      || VECTOR_MODE_P (arg.mode)
+      || VECTOR_TYPE_P (arg.type)
+      || GET_MODE_SIZE (arg.mode) < 1)
+    return arg.mode;
 
   return SImode;
 }

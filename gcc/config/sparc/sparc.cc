@@ -651,8 +651,9 @@ static rtx sparc_tls_got (void);
 static int sparc_register_move_cost (machine_mode,
 				     reg_class_t, reg_class_t);
 static bool sparc_rtx_costs (rtx, machine_mode, int, int, int *, bool);
-static machine_mode sparc_promote_function_mode (const_tree, machine_mode,
-						      int *, const_tree, int);
+static machine_mode sparc_promote_function_mode (cumulative_args_t,
+						 const function_arg_info &,
+						 int *, const_tree, int);
 static bool sparc_strict_argument_naming (cumulative_args_t);
 static void sparc_va_start (tree, rtx);
 static tree sparc_gimplify_va_arg (tree, tree, gimple_seq *, gimple_seq *);
@@ -671,8 +672,7 @@ static rtx sparc_function_arg (cumulative_args_t, const function_arg_info &);
 static rtx sparc_function_incoming_arg (cumulative_args_t,
 					const function_arg_info &);
 static pad_direction sparc_function_arg_padding (machine_mode, const_tree);
-static unsigned int sparc_function_arg_boundary (machine_mode,
-						 const_tree);
+static unsigned int sparc_function_arg_boundary (const function_arg_info &);
 static int sparc_arg_partial_bytes (cumulative_args_t,
 				    const function_arg_info &);
 static bool sparc_return_in_memory (const_tree, const_tree);
@@ -6658,21 +6658,21 @@ init_cumulative_args (struct sparc_args *cum, tree fntype, rtx, tree)
 /* Handle promotion of pointer and integer arguments.  */
 
 static machine_mode
-sparc_promote_function_mode (const_tree type, machine_mode mode,
+sparc_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
 			     int *punsignedp, const_tree, int)
 {
-  if (type && POINTER_TYPE_P (type))
+  if (arg.type && POINTER_TYPE_P (arg.type))
     {
       *punsignedp = POINTERS_EXTEND_UNSIGNED;
       return Pmode;
     }
 
   /* Integral arguments are passed as full words, as per the ABI.  */
-  if (GET_MODE_CLASS (mode) == MODE_INT
-      && GET_MODE_SIZE (mode) < UNITS_PER_WORD)
+  if (GET_MODE_CLASS (arg.mode) == MODE_INT
+      && GET_MODE_SIZE (arg.mode) < UNITS_PER_WORD)
     return word_mode;
 
-  return mode;
+  return arg.mode;
 }
 
 /* Handle the TARGET_STRICT_ARGUMENT_NAMING target hook.  */
@@ -7493,11 +7493,11 @@ sparc_function_incoming_arg (cumulative_args_t cum,
 /* For sparc64, objects requiring 16 byte alignment are passed that way.  */
 
 static unsigned int
-sparc_function_arg_boundary (machine_mode mode, const_tree type)
+sparc_function_arg_boundary (const function_arg_info &arg)
 {
   return ((TARGET_ARCH64
-	   && (GET_MODE_ALIGNMENT (mode) == 128
-	       || (type && TYPE_ALIGN (type) == 128)))
+	   && (GET_MODE_ALIGNMENT (arg.mode) == 128
+	       || (arg.type && TYPE_ALIGN (arg.type) == 128)))
 	  ? 128
 	  : PARM_BOUNDARY);
 }

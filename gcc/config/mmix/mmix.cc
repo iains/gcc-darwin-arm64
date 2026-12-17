@@ -147,9 +147,9 @@ static bool mmix_rtx_costs (rtx, machine_mode, int, int, int *, bool);
 static int mmix_register_move_cost (machine_mode,
 				    reg_class_t, reg_class_t);
 static rtx mmix_struct_value_rtx (tree, int);
-static machine_mode mmix_promote_function_mode (const_tree,
-						     machine_mode,
-	                                             int *, const_tree, int);
+static machine_mode mmix_promote_function_mode (cumulative_args_t,
+						const function_arg_info &,
+						int *, const_tree, int);
 static void mmix_function_arg_advance (cumulative_args_t,
 				       const function_arg_info &);
 static rtx mmix_function_incoming_arg (cumulative_args_t,
@@ -2857,24 +2857,22 @@ mmix_intval (const_rtx x)
 /* Worker function for TARGET_PROMOTE_FUNCTION_MODE.  */
 
 machine_mode
-mmix_promote_function_mode (const_tree type ATTRIBUTE_UNUSED,
-                            machine_mode mode,
-                            int *punsignedp ATTRIBUTE_UNUSED,
-                            const_tree fntype ATTRIBUTE_UNUSED,
-                            int for_return)
+mmix_promote_function_mode (cumulative_args_t, const function_arg_info &arg,
+			    int *punsignedp ATTRIBUTE_UNUSED,
+			    const_tree fntype ATTRIBUTE_UNUSED, int for_return)
 {
   /* Apparently not doing TRT if int < register-size.  FIXME: Perhaps
      FUNCTION_VALUE and LIBCALL_VALUE needs tweaking as some ports say.  */
   if (for_return == 1)
-    return mode;
+    return arg.mode;
 
   /* Promotion of modes currently generates slow code, extending before
      operation, so we do it only for arguments.  */
-  if (GET_MODE_CLASS (mode) == MODE_INT
-      && GET_MODE_SIZE (mode) < 8)
+  if (GET_MODE_CLASS (arg.mode) == MODE_INT
+      && GET_MODE_SIZE (arg.mode) < 8)
     return DImode;
   else
-    return mode;
+    return arg.mode;
 }
 /* Worker function for TARGET_STRUCT_VALUE_RTX.  */
 
