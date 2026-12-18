@@ -11411,6 +11411,14 @@ This hook should return @code{true} if the element size should be stored in
 array cookies.  The default is to return @code{false}.
 @end deftypefn
 
+@deftypefn {Target Hook} bool TARGET_CXX_MANGLE_KEEP_TYPE_ATTRIBUTES (const_tree @var{type})
+When the C++ front end mangles a cv-qualified type, it mangles the
+unqualified type without its attributes.  This hook should return
+@code{true} if the attributes of @var{type}, the unqualified type, should
+be kept, for example because its mangled name depends on one of them.
+The default is to return @code{false}.
+@end deftypefn
+
 @deftypefn {Target Hook} int TARGET_CXX_IMPORT_EXPORT_CLASS (tree @var{type}, int @var{import_export})
 If defined by a backend this hook allows the decision made to export
 class @var{type} to be overruled.  Upon entry @var{import_export}
