@@ -2489,7 +2489,8 @@ write_type (tree type)
        candidates.  */
     {
       tree t = TYPE_MAIN_VARIANT (type);
-      if (TYPE_ATTRIBUTES (t) && !OVERLOAD_TYPE_P (t))
+      if (TYPE_ATTRIBUTES (t) && !OVERLOAD_TYPE_P (t)
+	  && !targetm.cxx.mangle_keep_type_attributes (t))
 	{
 	  tree attrs = NULL_TREE;
 	  if (tx_safe_fn_type_p (type))

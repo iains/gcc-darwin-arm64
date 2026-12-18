@@ -268,7 +268,6 @@ Because `va_list` is an alias for `char *`, it is mangled in the same way—as
 `D.18a` NEON vector types are mangled in the same way as their 32-bit ARM
 counterparts, rather than using the 64-bit scheme. For example, iOS uses
 `17__simd128_int32_t` instead of the generic `11__Int32x4_t`.
-**TODO: GCC does not yet do this for a `const` or `volatile` vector type.**
 
 ##### Other Itanium Divergences
 
