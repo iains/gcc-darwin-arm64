@@ -28734,6 +28734,14 @@ aarch64_function_options_preamble (tree fndecl)
 }
 
 #if TARGET_MACHO
+/* darwinpcs D.18a: a cv-qualified Advanced SIMD type keeps its name.  */
+static bool
+aarch64_darwin_mangle_keep_type_attributes (const_tree type)
+{
+  return (lookup_attribute ("Advanced SIMD type", TYPE_ATTRIBUTES (type))
+	  != NULL_TREE);
+}
+
 /* darwinpcs D.17a, D.17b.  */
 static tree
 aarch64_darwin_cxx_get_cookie_size (tree type)
@@ -36478,6 +36486,9 @@ aarch64_run_selftests (void)
 #define TARGET_CXX_GET_COOKIE_SIZE aarch64_darwin_cxx_get_cookie_size
 #undef TARGET_CXX_COOKIE_HAS_SIZE
 #define TARGET_CXX_COOKIE_HAS_SIZE hook_bool_void_true
+#undef TARGET_CXX_MANGLE_KEEP_TYPE_ATTRIBUTES
+#define TARGET_CXX_MANGLE_KEEP_TYPE_ATTRIBUTES \
+  aarch64_darwin_mangle_keep_type_attributes
 #endif
 
 #undef TARGET_ASM_ALIGNED_DI_OP

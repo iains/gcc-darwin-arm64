@@ -6827,6 +6827,18 @@ array cookies.  The default is to return @code{false}.",
  bool, (void),
  hook_bool_void_false)
 
+/* Returns true if the attributes of a type should be kept when mangling
+   a cv-qualified variant of it.  */
+DEFHOOK
+(mangle_keep_type_attributes,
+ "When the C++ front end mangles a cv-qualified type, it mangles the\n\
+unqualified type without its attributes.  This hook should return\n\
+@code{true} if the attributes of @var{type}, the unqualified type, should\n\
+be kept, for example because its mangled name depends on one of them.\n\
+The default is to return @code{false}.",
+ bool, (const_tree type),
+ hook_bool_const_tree_false)
+
 /* Allows backends to perform additional processing when
    deciding if a class should be exported or imported.  */
 DEFHOOK

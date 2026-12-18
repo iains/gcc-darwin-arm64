@@ -7304,6 +7304,8 @@ floating-point support; they are not included in this mechanism.
 
 @hook TARGET_CXX_COOKIE_HAS_SIZE
 
+@hook TARGET_CXX_MANGLE_KEEP_TYPE_ATTRIBUTES
+
 @hook TARGET_CXX_IMPORT_EXPORT_CLASS
 
 @hook TARGET_CXX_CDTOR_RETURNS_THIS
