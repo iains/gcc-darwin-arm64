@@ -1,4 +1,3 @@
-// { dg-options "-lstdc++exp" }
 // { dg-do run { target c++26 } }
 // { dg-require-namedlocale "en_US.ISO8859-1" }
 // { dg-require-namedlocale "fr_FR.ISO8859-15" }
